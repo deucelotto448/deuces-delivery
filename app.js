@@ -91,14 +91,16 @@ function renderTiers() {
   };
 }
 
+let countRaf = 0;
 function countTo(target) {
+  cancelAnimationFrame(countRaf);            // a newer move always wins
   if (reduce) { shown = target; price.textContent = "$" + target; return; }
   const from = shown, t0 = performance.now(), d = 380;
   (function step(now) {
     const k = Math.min(1, (now - t0) / d), e = 1 - Math.pow(1 - k, 3);
     shown = Math.round(from + (target - from) * e);
     price.textContent = "$" + shown;
-    if (k < 1) requestAnimationFrame(step);
+    if (k < 1) countRaf = requestAnimationFrame(step);
   })(t0);
 }
 
@@ -115,12 +117,13 @@ function updateMeter(animate = true) {
   $$(".tier").forEach((b, j) => b.classList.toggle("on", j === i));
 
   if (t.price == null) {
+    cancelAnimationFrame(countRaf);
     price.classList.add("quote");
     price.textContent = lang === "en" ? "Custom quote" : "Cotización";
     total.textContent = lang === "en" ? "Let's talk" : "Hablemos";
   } else {
     price.classList.remove("quote");
-    if (lastTier === 4 || !animate) { shown = t.price; price.textContent = "$" + t.price; }
+    if (lastTier === 4 || !animate) { cancelAnimationFrame(countRaf); shown = t.price; price.textContent = "$" + t.price; }
     else countTo(t.price);
     total.textContent = "$" + (t.price + stops * STOP_FROM + hours * HOUR_FROM).toFixed(2);
   }
