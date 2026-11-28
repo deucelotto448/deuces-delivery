@@ -14,7 +14,7 @@ const TIERS = [
   { max: 10, price: 12, en: "Over 7–10 miles", es: "Más de 7–10 millas", short: "7–10" },
   { max: Infinity, price: null, en: "Over 10 miles · custom quote", es: "Más de 10 millas · cotización", short: "10+" },
 ];
-const STOP_FROM = 5, HOUR_FROM = 25, MAX_MI = 12;
+const STOP_FROM = 5, HOUR_FROM = 100, MAX_MI = 12;
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
