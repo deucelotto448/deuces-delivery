@@ -300,3 +300,74 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
   .js .reveal{opacity:1;transform:none}
   #sparks,.hero-speed{display:none}
 }
+
+/* ---------- nav QR button + popup ---------- */
+.qr-btn{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 12px;border-radius:999px;font:800 italic 13px/1 var(--head);letter-spacing:.06em;
+  background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 1px rgba(255,255,255,.18);transition:background .2s,box-shadow .2s,transform .2s}
+.qr-btn [data-lucide]{width:17px;height:17px;color:var(--red);transition:color .2s}
+.qr-btn:hover{background:var(--red);box-shadow:var(--glow);transform:translateY(-1px)}
+.qr-btn:hover [data-lucide]{color:#fff}
+.qr{margin:auto;width:min(92vw,360px);padding:28px 24px 24px;border:0;border-radius:28px;color:#fff;text-align:center;
+  background:linear-gradient(180deg,#1c0508,#0a0102);box-shadow:inset 0 0 0 1px var(--line),0 40px 120px -20px rgba(255,26,43,.55)}
+.qr::backdrop{background:rgba(7,1,2,.72);backdrop-filter:blur(8px)}
+.qr[open]{animation:qrIn .38s cubic-bezier(.2,1.3,.4,1)}
+.qr[open]::backdrop{animation:fade .3s ease}
+@keyframes qrIn{from{opacity:0;transform:translateY(24px) scale(.92)}}
+@keyframes fade{from{opacity:0}}
+.qr .kicker{margin-bottom:8px;font-size:11px}
+.qr h3{font-size:30px;margin-bottom:16px}
+.qr-x{position:absolute;top:12px;right:12px;width:36px;height:36px;display:grid;place-items:center;border-radius:50%;background:rgba(255,255,255,.08);transition:background .2s}
+.qr-x:hover{background:var(--red)}
+.qr-mode{display:inline-flex;padding:4px;border-radius:999px;background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12);margin-bottom:18px}
+.qr-mode button{display:inline-flex;align-items:center;gap:6px;padding:9px 16px;border-radius:999px;font:700 13px/1 var(--body);color:var(--muted);transition:.25s}
+.qr-mode button.on{background:linear-gradient(180deg,#ff3442,var(--red-2));color:#fff;box-shadow:0 6px 20px rgba(255,26,43,.45)}
+.qr-code{position:relative;width:min(70vw,232px);aspect-ratio:1;margin:0 auto;padding:10px;border-radius:20px;background:#fff;
+  box-shadow:0 0 0 6px rgba(255,26,43,.25),0 0 40px rgba(255,26,43,.45)}
+.qr-code svg{display:block;width:100%;height:100%}
+.qr-code.pop{animation:qrPop .45s cubic-bezier(.2,1.4,.4,1)}
+@keyframes qrPop{from{transform:scale(.85) rotate(-4deg);opacity:.2}}
+.qr-miss{display:grid;place-items:center;height:100%;color:var(--ink);font:900 italic 22px/1.1 var(--head)}
+.qr-num{display:inline-block;margin-top:18px;font:900 italic 26px/1 var(--head);letter-spacing:.02em;border-bottom:2px solid var(--red);padding-bottom:4px}
+
+/* ---------- trip view (rates) ---------- */
+.trip{position:relative;margin:-6px 0 18px;border-radius:18px;padding:6px 6px 2px;
+  background:radial-gradient(120% 90% at 50% 100%,rgba(255,26,43,.12),transparent 70%),rgba(0,0,0,.35);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+.trip::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.5;
+  background-image:linear-gradient(rgba(255,255,255,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.04) 1px,transparent 1px);background-size:24px 24px}
+.trip-svg{position:relative;display:block;width:100%;overflow:visible}
+.trip-road{fill:none;stroke:rgba(255,255,255,.1);stroke-width:14;stroke-linecap:round}
+.trip-lane{fill:none;stroke:rgba(255,255,255,.22);stroke-width:1.5;stroke-dasharray:5 7}
+.trip-done{fill:none;stroke:url(#tripGrad);stroke-width:14;stroke-linecap:round;filter:drop-shadow(0 0 6px rgba(255,26,43,.7))}
+.trip-flow{fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-dasharray:4 10;opacity:.85;animation:tripFlow .6s linear infinite}
+@keyframes tripFlow{to{stroke-dashoffset:-14}}
+.trip-mark{fill:#2a0a0d;stroke:rgba(255,255,255,.4);stroke-width:1.5;transition:fill .25s,stroke .25s}
+.trip-mark.on{fill:#fff;stroke:#fff}
+.trip-mlab{fill:var(--dim);font:700 10px var(--body);text-anchor:middle}
+.trip-a circle{fill:#fff}.trip-a .dot{fill:var(--red)}
+.trip-b{transition:transform .5s cubic-bezier(.3,1.4,.5,1)}
+.trip-b .pin path{fill:#fff;filter:drop-shadow(0 4px 6px rgba(0,0,0,.5))}
+.trip-b .pin .dot{fill:var(--red)}
+.trip-b .pin{animation:pinHop 1.6s ease-in-out infinite}
+.trip-b .ping{fill:none;stroke:var(--red);stroke-width:2;transform-box:fill-box;transform-origin:center;animation:ping 1.6s ease-out infinite}
+@keyframes pinHop{50%{transform:translateY(-3px)}}
+@keyframes ping{from{transform:scale(.3);opacity:1}to{transform:scale(1.4);opacity:0}}
+.trip-car circle{fill:var(--ink);stroke:var(--red);stroke-width:2.5;filter:drop-shadow(0 0 8px rgba(255,26,43,.9))}
+.trip-car .bob{animation:bob .5s ease-in-out infinite alternate}
+@keyframes bob{to{transform:translateY(-1.5px)}}
+.trip-tag{position:absolute;left:30%;top:20%;transform:translate(-50%,-100%);display:flex;align-items:center;gap:8px;padding:6px 10px 6px 12px;border-radius:999px;
+  white-space:nowrap;background:#fff;color:var(--ink);box-shadow:0 8px 24px rgba(0,0,0,.45),0 0 0 3px rgba(255,26,43,.35);
+  transition:left .5s cubic-bezier(.3,1.4,.5,1),top .5s cubic-bezier(.3,1.4,.5,1);pointer-events:none;z-index:2}
+.trip-tag b{font:700 12px/1 var(--body);color:#5b4a4c}
+.trip-tag span{font:900 italic 18px/1 var(--head);color:var(--red-2)}
+.trip-tag.bump{animation:tagBump .4s ease}
+@keyframes tagBump{40%{transform:translate(-50%,-100%) scale(1.15)}}
+.trip-end{position:absolute;bottom:6px;font:700 10px/1 var(--body);letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+.trip-end.a{left:12px}
+@media (max-width:640px){ .qr-btn span{display:none} .qr-btn{width:36px;padding:0;justify-content:center} }
+
+/* phone number shown on the page */
+.hero-phone{display:inline-flex;align-items:center;gap:10px;margin-top:18px;font:900 italic clamp(22px,2.4vw,30px)/1 var(--head);letter-spacing:.02em;color:#fff}
+.hero-phone [data-lucide]{width:22px;height:22px;color:var(--red)}
+.hero-phone:hover{color:var(--red)}
+.qr-url{margin-top:18px;font:700 15px/1.3 var(--body);color:var(--muted);word-break:break-all}
+.qr-num[hidden],.qr-url[hidden]{display:none}

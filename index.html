@@ -31,8 +31,9 @@
     <a href="#partners" data-en="Partners" data-es="Socios">Partners</a>
   </nav>
   <div class="nav-actions">
+    <button class="qr-btn" id="qrBtn" type="button" aria-haspopup="dialog" aria-controls="qrDlg" aria-label="Show QR code to call Deuce"><i data-lucide="qr-code"></i><span>QR</span></button>
     <button class="lang" id="langBtn" aria-label="Cambiar a español"><span class="on">EN</span><span>ES</span></button>
-    <a class="btn btn-sm js-call" href="#contact"><i data-lucide="phone"></i><span data-en="Call Deuce" data-es="Llama a Deuce">Call Deuce</span></a>
+    <a class="btn btn-sm js-call" href="#contact"><i data-lucide="phone"></i><span class="js-phone-text">Call Deuce</span></a>
   </div>
 </header>
 
@@ -56,6 +57,7 @@
         <a class="btn btn-xl js-call" href="#contact"><i data-lucide="phone-call"></i><span data-en="Call Deuce now" data-es="Llama a Deuce">Call Deuce now</span></a>
         <a class="btn btn-ghost btn-xl" href="#rates"><i data-lucide="gauge"></i><span data-en="See the rates" data-es="Ver tarifas">See the rates</span></a>
       </div>
+      <a class="hero-phone reveal js-call" href="#contact"><i data-lucide="phone"></i><span class="js-phone-text">Call Deuce</span></a>
       <ul class="hero-chips reveal">
         <li><i data-lucide="badge-check"></i><span data-en="No hidden fees" data-es="Sin cargos ocultos">No hidden fees</span></li>
         <li><i data-lucide="tag"></i><span data-en="No menu markups" data-es="Sin precios inflados">No menu markups</span></li>
@@ -151,6 +153,25 @@
     </div>
 
     <div class="meter-controls">
+      <div class="trip" id="trip" aria-hidden="true">
+        <svg viewBox="0 -34 360 174" class="trip-svg">
+          <defs>
+            <linearGradient id="tripGrad" x1="0" x2="1"><stop offset="0" stop-color="#ff3b3b"/><stop offset="1" stop-color="#ff0a1e"/></linearGradient>
+            <mask id="tripMask" maskUnits="userSpaceOnUse" x="0" y="-34" width="360" height="174"><path id="tripMaskPath" d="M26 104 C 78 104, 84 46, 140 48 S 214 112, 262 92 S 318 40, 338 44" fill="none" stroke="#fff" stroke-width="14"/></mask>
+          </defs>
+          <path id="tripRoad" class="trip-road" d="M26 104 C 78 104, 84 46, 140 48 S 214 112, 262 92 S 318 40, 338 44"/>
+          <path class="trip-lane" d="M26 104 C 78 104, 84 46, 140 48 S 214 112, 262 92 S 318 40, 338 44"/>
+          <path id="tripDone" class="trip-done" d="M26 104 C 78 104, 84 46, 140 48 S 214 112, 262 92 S 318 40, 338 44"/>
+          <path id="tripFlow" class="trip-flow" d="M26 104 C 78 104, 84 46, 140 48 S 214 112, 262 92 S 318 40, 338 44" mask="url(#tripMask)"/>
+          <g id="tripMarks"></g>
+          <g class="trip-a" transform="translate(26 104)"><circle r="9"/><circle r="3.5" class="dot"/></g>
+          <g id="tripB" class="trip-b"><circle r="15" class="ping"/><g class="pin"><path d="M0 -15 C -10 -26 -10 -40 0 -40 C 10 -40 10 -26 0 -15 Z"/><circle cy="-31" r="3.6" class="dot"/></g></g>
+          <g id="tripCar" class="trip-car"><g class="bob"><circle r="13"/><image href="assets/logo.webp" x="-11" y="-11" width="22" height="22"/></g></g>
+        </svg>
+        <div class="trip-tag" id="tripTag"><b id="tripMi">2.5 mi</b><span id="tripPrice">$6</span></div>
+        <span class="trip-end a" data-en="Pickup" data-es="Recogida">Pickup</span>
+      </div>
+
       <label class="mi-label" for="miles"><span data-en="Delivery distance" data-es="Distancia de entrega">Delivery distance</span> <output id="milesOut">2.5 mi</output></label>
       <input type="range" id="miles" min="0.5" max="12" step="0.5" value="2.5" aria-describedby="priceSub">
       <div class="tiers" id="tiers" role="list"></div>
@@ -256,14 +277,29 @@
   <span class="foot-tag" data-en="Local. Reliable. Profitable." data-es="Local. Confiable. Rentable.">Local. Reliable. Profitable.</span>
 </footer>
 
-<!-- Sticky call bar on phones -->
-<a class="callbar js-call" href="#contact" aria-label="Call Deuce"><i data-lucide="phone"></i><span data-en="Call Deuce" data-es="Llama a Deuce">Call Deuce</span></a>
+<!-- QR: scan to call or text Deuce -->
+<dialog class="qr" id="qrDlg" aria-labelledby="qrTitle">
+  <button type="button" class="qr-x" id="qrClose" aria-label="Close"><i data-lucide="x"></i></button>
+  <p class="kicker" data-en="Scan with your phone camera" data-es="Escanea con la cámara">Scan with your phone camera</p>
+  <h3 id="qrTitle" data-en="Call Deuce" data-es="Llama a Deuce">Call Deuce</h3>
+  <div class="qr-mode" role="group" aria-label="QR action">
+    <button type="button" data-mode="tel" class="on" aria-pressed="true"><i data-lucide="phone"></i><span data-en="Call" data-es="Llamar">Call</span></button>
+    <button type="button" data-mode="site" aria-pressed="false"><i data-lucide="globe"></i><span data-en="Site" data-es="Sitio">Site</span></button>
+  </div>
+  <div class="qr-code" id="qrCode" role="img" aria-label="QR code"></div>
+  <a class="qr-num js-call" href="#contact" id="qrNum"><span class="js-phone-text">Call Deuce</span></a>
+  <p class="qr-url" id="qrUrl" hidden></p>
+</dialog>
 
-<!-- Kits: GSAP + ScrollTrigger (animation), Lenis (smooth scroll), Lucide (icons) -->
+<!-- Sticky call bar on phones -->
+<a class="callbar js-call" href="#contact" aria-label="Call Deuce"><i data-lucide="phone"></i><span class="js-phone-text">Call Deuce</span></a>
+
+<!-- Kits: GSAP + ScrollTrigger (animation), Lenis (smooth scroll), Lucide (icons), qrcode-generator (nav QR) -->
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/lenis@1.3.4/dist/lenis.min.js" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/lucide@0.469.0/dist/umd/lucide.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js" defer></script>
 <script src="app.js" defer></script>
 </body>
 </html>

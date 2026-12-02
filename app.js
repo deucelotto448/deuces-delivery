@@ -2,8 +2,9 @@
    ─────────────────────────────────────────────
    EDIT THESE BEFORE GOING LIVE: the business phone number. */
 const CONFIG = {
-  phone: "",            // digits only, e.g. "9105551234"  (empty = placeholder mode)
-  phoneDisplay: "",     // e.g. "(910) 555-1234"
+  phone: "6452014820", // digits only, e.g. "9105551234"  (empty = placeholder mode)
+  phoneDisplay: "(645) 201-4820", // e.g. "(910) 555-1234"
+  siteUrl: "https://deucelotto448.github.io/deuces-delivery/", // site QR link (live GitHub Pages)
 };
 
 /* Partner rates from the Deuce's rate card (single source for the page) */
@@ -33,6 +34,46 @@ window.lucide && lucide.createIcons();
     if (has) { s.removeAttribute("data-en"); s.removeAttribute("data-es"); s.textContent = CONFIG.phoneDisplay || CONFIG.phone; }
     else { s.dataset.en = "Call Deuce"; s.dataset.es = "Llama a Deuce"; }
   });
+})();
+
+/* ---------- nav QR: scan to call or text Deuce ---------- */
+(function qrPopup() {
+  const dlg = $("#qrDlg"), btn = $("#qrBtn"), box = $("#qrCode"), title = $("#qrTitle");
+  const digits = CONFIG.phone.replace(/\D/g, "");
+  if (!dlg || !btn) return;
+  if (digits.length < 10) { btn.hidden = true; return; }
+  let mode = "tel";
+  const label = { tel: { en: "Call Deuce", es: "Llama a Deuce" }, site: { en: "Visit our site", es: "Visita el sitio" } };
+  const siteUrl = CONFIG.siteUrl || location.origin + location.pathname;
+  const qrData = { tel: `tel:+1${digits}`, site: siteUrl };
+
+  function draw() {
+    title.dataset.en = label[mode].en; title.dataset.es = label[mode].es; title.textContent = label[mode][lang];
+    $$(".qr-mode button", dlg).forEach(b => { const on = b.dataset.mode === mode; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); });
+    const shown = mode === "tel" ? (CONFIG.phoneDisplay || digits) : siteUrl.replace(/^https?:\/\//, "").replace(/\/$/, "");
+    box.setAttribute("aria-label", `QR code: ${label[mode].en}, ${shown}`);
+    $("#qrNum").hidden = mode !== "tel";
+    const url = $("#qrUrl"); url.hidden = mode === "tel"; url.textContent = shown;
+    if (!window.qrcode) { box.innerHTML = `<p class="qr-miss">${CONFIG.phoneDisplay || digits}</p>`; return; }
+    const q = qrcode(0, "M");
+    q.addData(qrData[mode]); q.make();
+    box.innerHTML = q.createSvgTag({ cellSize: 6, margin: 2, scalable: true });
+    if (!reduce) { box.classList.toggle("pop", false); void box.offsetWidth; box.classList.toggle("pop", true); }
+  }
+  const close = () => dlg.open && dlg.close();
+  btn.addEventListener("click", () => {
+    draw();
+    dlg.showModal ? dlg.showModal() : dlg.setAttribute("open", "");
+    window.__lenis && window.__lenis.stop();
+  });
+  dlg.addEventListener("close", () => { window.__lenis && window.__lenis.start(); btn.focus(); });
+  $("#qrClose").addEventListener("click", close);
+  dlg.addEventListener("click", e => {          // tap outside the card closes it
+    if (e.target !== dlg) return;               // clicks on the buttons inside never close it
+    const r = dlg.getBoundingClientRect();
+    if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) close();
+  });
+  $$(".qr-mode button", dlg).forEach(b => b.addEventListener("click", () => { mode = b.dataset.mode; draw(); }));
 })();
 
 /* ---------- language ---------- */
@@ -104,6 +145,68 @@ function countTo(target) {
   })(t0);
 }
 
+/* ---------- trip view: car drives the miles, pin shows the estimate ---------- */
+const trip = (function () {
+  const road = $("#tripRoad"); if (!road) return null;
+  const NS = "http://www.w3.org/2000/svg", VW = 360, VH = 174, VY = -34, L = road.getTotalLength();
+  const done = $("#tripDone"), mask = $("#tripMaskPath"), car = $("#tripCar"), pin = $("#tripB");
+  const tag = $("#tripTag"), tagMi = $("#tripMi"), tagPrice = $("#tripPrice");
+  const pt = f => road.getPointAtLength(L * Math.max(0, Math.min(1, f)));
+  done.style.strokeDasharray = L; mask.style.strokeDasharray = L;
+
+  // Tier break markers along the road
+  const marks = $("#tripMarks");
+  [3, 5, 7, 10].forEach(m => {
+    const p = pt(m / MAX_MI);
+    const c = document.createElementNS(NS, "circle");
+    c.setAttribute("cx", p.x); c.setAttribute("cy", p.y); c.setAttribute("r", 3.2); c.setAttribute("class", "trip-mark");
+    c.dataset.m = m; marks.appendChild(c);
+    const t = document.createElementNS(NS, "text");
+    t.setAttribute("x", p.x); t.setAttribute("y", p.y + 20); t.setAttribute("class", "trip-mlab"); t.textContent = m;
+    marks.appendChild(t);
+  });
+  const markEls = $$(".trip-mark", marks);
+
+  let cur = 0, target = 0, raf = 0, seen = false;
+  function placeCar(f) {
+    const p = pt(f), len = L * f;
+    car.setAttribute("transform", `translate(${p.x} ${p.y})`);
+    done.style.strokeDashoffset = L - len;
+    mask.style.strokeDashoffset = L - len;
+    markEls.forEach(c => c.classList.toggle("on", +c.dataset.m / MAX_MI <= f + 1e-6));
+  }
+  function placePin(f) {
+    const p = pt(f);
+    pin.style.transform = `translate(${p.x}px, ${p.y}px)`;
+    tag.style.left = (Math.max(52, Math.min(VW - 52, p.x)) / VW) * 100 + "%";
+    tag.style.top = ((p.y - 44 - VY) / VH) * 100 + "%";
+  }
+  function drive() {
+    cancelAnimationFrame(raf);                  // a newer move always wins
+    if (reduce) { cur = target; placeCar(cur); return; }
+    const from = cur, d = 320 + Math.abs(target - from) * 1100, t0 = performance.now();
+    (function step(now) {
+      const k = Math.min(1, (now - t0) / d), e = k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
+      cur = from + (target - from) * e; placeCar(cur);
+      if (k < 1) raf = requestAnimationFrame(step);
+    })(t0);
+  }
+  placeCar(0);
+  new IntersectionObserver(([e], o) => {
+    if (!e.isIntersecting) return;
+    seen = true; o.disconnect(); drive();
+  }, { threshold: 0.5 }).observe($("#trip"));
+
+  return function update(mi, miText, priceText, animate, tierChanged) {
+    target = Math.min(mi, MAX_MI) / MAX_MI;
+    placePin(target);
+    tagMi.textContent = miText; tagPrice.textContent = priceText;
+    if (tierChanged && animate && !reduce) { tag.classList.toggle("bump", false); void tag.offsetWidth; tag.classList.toggle("bump", true); }
+    if (!seen) return;
+    if (animate) drive(); else { cancelAnimationFrame(raf); cur = target; placeCar(cur); }
+  };
+})();
+
 function updateMeter(animate = true) {
   const mi = +miles.value, i = tierIndex(mi), t = TIERS[i];
   $("#milesOut").textContent = (mi >= MAX_MI ? "12+" : mi) + " mi";
@@ -126,6 +229,11 @@ function updateMeter(animate = true) {
     if (lastTier === 4 || !animate) { cancelAnimationFrame(countRaf); shown = t.price; price.textContent = "$" + t.price; }
     else countTo(t.price);
     total.textContent = "$" + (t.price + stops * STOP_FROM + hours * HOUR_FROM).toFixed(2);
+  }
+  if (trip) {
+    const est = t.price == null ? null : t.price + stops * STOP_FROM + hours * HOUR_FROM;
+    trip(mi, $("#milesOut").textContent, est == null ? (lang === "en" ? "Quote" : "Cotizar") : "$" + (est % 1 ? est.toFixed(2) : est),
+      animate, i !== lastTier);
   }
   if (animate && i !== lastTier && !reduce) { price.classList.remove("bump"); void price.offsetWidth; price.classList.add("bump"); }
   lastTier = i;
@@ -219,6 +327,7 @@ function setupMotion() {
   // Smooth scroll (Lenis) synced with ScrollTrigger
   if (window.Lenis) {
     const lenis = new Lenis({ lerp: 0.12, smoothWheel: true });
+    window.__lenis = lenis;
     lenis.on("scroll", ScrollTrigger.update);
     gsap.ticker.add(t => lenis.raf(t * 1000)); gsap.ticker.lagSmoothing(0);
     $$('a[href^="#"]').forEach(a => a.addEventListener("click", e => {
