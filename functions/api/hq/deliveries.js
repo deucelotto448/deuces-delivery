@@ -27,7 +27,9 @@ export async function onRequestPost({ request, env }) {
   if (!Number.isFinite(miles) || miles < 0 || miles > 200) return json({ error: "Add the trip miles." }, 400);
   const extraStops = Math.max(0, Math.min(20, Math.round(num(b.extraStops))));
   const rateFee = feeFor(miles);
-  const fee = rateFee ?? num(b.customFee);
+  // The owner may charge something other than the rate card (what the restaurant actually paid)
+  const typed = b.fee === "" || b.fee == null ? NaN : num(b.fee);
+  const fee = Number.isFinite(typed) && typed > 0 ? Math.min(typed, 10_000) : rateFee;
   if (!fee) return json({ error: "Over 20 miles is a custom quote: enter the agreed fee." }, 400);
 
   const now = Date.now();
@@ -46,12 +48,14 @@ export async function onRequestPost({ request, env }) {
     miles,
     milesSource: ["route", "estimate", "manual"].includes(b.milesSource) ? b.milesSource : "manual",
     fee,
+    rateFee,
     customQuote: rateFee == null,
     extraStops,
     stopFee: STOP_FEE,
     total: fee + extraStops * STOP_FEE,
     notes: text(b.notes, 300),
   };
+  Object.assign(record, paidFields(b, record.total, now));
 
   // Public log fields live in the key's metadata, so the home page never reads private detail
   const metadata = { r: d.restaurant.name.slice(0, 40), c: (d.customer.city || d.restaurant.city).slice(0, 30), mi: miles, t: completedAt };
@@ -59,9 +63,29 @@ export async function onRequestPost({ request, env }) {
   return json({ delivery: record }, 201);
 }
 
+/* PATCH { key, paid, paidAmount } — mark an invoice paid or unpaid */
+export async function onRequestPatch({ request, env }) {
+  let b;
+  try { b = await request.json(); } catch { return json({ error: "Bad request." }, 400); }
+  if (!validKey(b?.key)) return json({ error: "Unknown delivery." }, 400);
+  const { value, metadata } = await env.DELIVERIES.getWithMetadata(b.key, "json");
+  if (!value) return json({ error: "That delivery is gone." }, 404);
+  const record = { ...value, ...paidFields(b, value.total, Date.now()) };
+  await env.DELIVERIES.put(b.key, JSON.stringify(record), { metadata });
+  return json({ delivery: record });
+}
+
+function paidFields(b, total, now) {
+  if (!b.paid) return { paid: false, paidAmount: 0, paidAt: null };
+  const amt = b.paidAmount === "" || b.paidAmount == null ? total : num(b.paidAmount);
+  return { paid: true, paidAmount: Math.max(0, Math.min(amt, 10_000)), paidAt: new Date(now).toISOString() };
+}
+
+const validKey = k => typeof k === "string" && /^d:\d{13}:[0-9a-f-]{36}$/.test(k);
+
 export async function onRequestDelete({ request, env }) {
   const key = new URL(request.url).searchParams.get("key") || "";
-  if (!/^d:\d{13}:[0-9a-f-]{36}$/.test(key)) return json({ error: "Unknown delivery." }, 400);
+  if (!validKey(key)) return json({ error: "Unknown delivery." }, 400);
   await env.DELIVERIES.delete(key);
   return json({ ok: true });
 }

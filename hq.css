@@ -100,3 +100,23 @@ legend{font:800 italic 15px/1 var(--head);text-transform:uppercase;letter-spacin
   .inv-sheet{box-shadow:none;border-radius:0;padding:0}
   .invoice{display:block!important}
 }
+
+/* fee / paid */
+.hq label.check{display:flex;align-items:center;gap:10px;align-self:end;padding:12px 0;font-size:15px;color:#fff;cursor:pointer}
+.hq label.check input{width:20px;height:20px;margin:0;accent-color:var(--red)}
+.paid-row{margin-top:12px}
+.tag{display:inline-block;padding:4px 9px;border-radius:999px;font:700 12px/1 var(--body)}
+.tag.paid{background:rgba(61,255,122,.14);color:#8df0a8;box-shadow:inset 0 0 0 1px rgba(61,255,122,.35)}
+.tag.due{background:rgba(255,26,43,.14);color:#ff8a93;box-shadow:inset 0 0 0 1px var(--line)}
+.stats{grid-template-columns:repeat(4,1fr)}
+.pay-inline{display:inline-flex;align-items:center;gap:6px}
+.hq .pay-inline input{width:84px;margin:0;padding:9px 10px}
+
+/* invoice polish */
+.inv-sheet{position:relative;overflow:hidden}
+.inv-sheet::before{content:"";position:absolute;inset:0 0 auto;height:8px;background:linear-gradient(90deg,var(--red-2),#ff3442 60%,#141414)}
+.inv-stamp{position:absolute;left:42%;top:50%;rotate:-14deg;padding:8px 18px;border:4px solid #12a150;border-radius:12px;color:#12a150;
+  font:900 italic 44px/1 var(--head);text-transform:uppercase;text-align:center;opacity:.85;pointer-events:none}
+.inv-stamp small{display:block;font:700 13px/1.4 var(--body);text-transform:none}
+.inv-lines tfoot tr.sub td{font:600 14.5px/1 var(--body);padding-top:8px;color:#444}
+@media (max-width:700px){ .stats{grid-template-columns:1fr 1fr} }

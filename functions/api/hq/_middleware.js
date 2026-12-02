@@ -6,6 +6,7 @@ const MAX_FAILS = 10, LOCK_SECONDS = 900;
 
 export async function onRequest({ request, env, next }) {
   if (!env.HQ_PASSCODE) return json({ error: "HQ is not set up yet: add the HQ_PASSCODE secret in Cloudflare." }, 503);
+  if (env.HQ_PASSCODE.length < 8) return json({ error: "HQ password is too short: set HQ_PASSCODE to 8 or more characters." }, 503);
   if (!env.DELIVERIES) return json({ error: "HQ is not set up yet: bind the DELIVERIES KV namespace in Cloudflare." }, 503);
 
   const lockKey = "lock:" + (request.headers.get("cf-connecting-ip") || "local");

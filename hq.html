@@ -88,11 +88,15 @@
       <legend>Trip &amp; fee</legend>
       <div class="grid g4">
         <label>Miles <small id="milesSrc"></small><input name="miles" inputmode="decimal" required></label>
+        <label>Delivery fee ($) <small id="feeHint"></small><input name="fee" inputmode="decimal" required></label>
         <label>Extra stops<input name="extraStops" type="number" min="0" max="20" value="0"></label>
-        <label id="customWrap" hidden>Agreed fee ($)<input name="customFee" inputmode="decimal"></label>
-        <label class="span2">Delivered at<input name="completedAt" type="datetime-local" required></label>
+        <label>Delivered at<input name="completedAt" type="datetime-local" required></label>
       </div>
       <p class="hq-note" id="milesNote"></p>
+      <div class="grid g4 paid-row">
+        <label class="check"><input type="checkbox" name="paid"> Paid already</label>
+        <label id="paidWrap" hidden>Amount paid ($)<input name="paidAmount" inputmode="decimal"></label>
+      </div>
       <label>Notes<input name="notes" maxlength="300"></label>
       <div class="fee-box"><span id="feeLabel">Delivery fee</span><strong id="feeOut">$0</strong></div>
     </fieldset>
@@ -115,7 +119,7 @@
     <div class="stats" id="stats"></div>
     <div class="log-scroll">
       <table class="log">
-        <thead><tr><th>Delivered</th><th>Restaurant</th><th>To</th><th class="r">Miles</th><th class="r">Fee</th><th>Invoice</th></tr></thead>
+        <thead><tr><th>Delivered</th><th>Restaurant</th><th>To</th><th class="r">Miles</th><th class="r">Fee</th><th>Status</th><th>Invoice</th></tr></thead>
         <tbody id="logBody"></tbody>
       </table>
     </div>

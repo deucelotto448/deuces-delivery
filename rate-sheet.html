@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Deuce's Delivery · Rate Sheet</title>
+<meta name="description" content="Deuce's Delivery flat delivery rates for restaurants and customers: $6 up to 5 miles, $12 for 5–10 miles, $20 for 10–20 miles.">
+<link rel="icon" href="assets/logo.webp">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Kanit:ital,wght@0,400;0,600;1,700;1,800;1,900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{--red:#e3000f;--red-2:#b0000b;--ink:#141414;--muted:#5b5557;--line:#e9e2e3;--head:"Kanit",system-ui,sans-serif;--body:"Inter",system-ui,sans-serif}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:#2a0a0d;font:400 15px/1.5 var(--body);color:var(--ink);padding:28px 16px 60px}
+  .bar{max-width:816px;margin:0 auto 16px;display:flex;gap:10px;justify-content:space-between;align-items:center}
+  .bar a,.bar button{font:800 italic 14px/1 var(--head);text-transform:uppercase;letter-spacing:.03em;color:#fff;background:none;border:0;cursor:pointer;
+    padding:11px 16px;border-radius:999px;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.4);text-decoration:none}
+  .bar button{background:linear-gradient(180deg,#ff3442,var(--red-2));box-shadow:0 8px 24px rgba(255,26,43,.4)}
+  .sheet{max-width:816px;min-height:1056px;margin:0 auto;background:#fff;border-radius:6px;box-shadow:0 30px 80px rgba(0,0,0,.5);overflow:hidden;display:flex;flex-direction:column}
+
+  .top{background:#0b0102;color:#fff;padding:28px 44px 24px;position:relative;overflow:hidden}
+  .top::after{content:"";position:absolute;right:-120px;top:-160px;width:420px;height:420px;border-radius:50%;background:radial-gradient(circle,rgba(255,26,43,.55),transparent 65%)}
+  .brand{display:flex;align-items:center;gap:18px;position:relative;z-index:1}
+  .brand img{width:80px;height:80px;border-radius:50%}
+  .brand h1{font:900 italic 46px/.95 var(--head);text-transform:uppercase;letter-spacing:-.01em}
+  .brand p{color:#d9c9cb;font-weight:600;margin-top:6px}
+  .ttl{position:relative;z-index:1;margin-top:16px;display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap}
+  .ttl h2{font:900 italic 30px/1 var(--head);text-transform:uppercase;color:#ff3442}
+  .ttl span{color:#d9c9cb;font-size:14px}
+
+  main{padding:24px 44px 20px;flex:1}
+  .tiers{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+  .tier{border-radius:14px;padding:16px 14px 14px;text-align:center;box-shadow:inset 0 0 0 1.5px var(--line)}
+  .tier b{display:block;font:900 italic 42px/1 var(--head);color:var(--ink)}
+  .tier span{display:block;margin-top:8px;font-weight:700;font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+  .tier.hot{background:linear-gradient(180deg,#ff3442,var(--red-2));box-shadow:none}
+  .tier.hot b,.tier.hot span{color:#fff}
+  .tier.quote b{font-size:30px;padding:8px 0 8px;color:var(--red)}
+  .note{margin-top:10px;font-size:13px;color:var(--muted);text-align:center}
+
+  .cols{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:20px}
+  .col{border-radius:16px;padding:20px 22px;background:#faf6f6;box-shadow:inset 0 0 0 1px var(--line)}
+  .col h3{display:flex;align-items:center;gap:10px;font:900 italic 22px/1 var(--head);text-transform:uppercase}
+  .col h3 i{display:grid;place-items:center;width:34px;height:34px;border-radius:10px;background:var(--red);color:#fff;font-style:normal;font-size:17px}
+  .col .es{color:var(--muted);font-size:12.5px;margin:4px 0 12px 44px}
+  .col ul{list-style:none;display:grid;gap:9px}
+  .col li{display:flex;justify-content:space-between;gap:12px;padding-bottom:9px;border-bottom:1px dashed #e2d6d7;font-size:14px}
+  .col li:last-child{border:0;padding-bottom:0}
+  .col li b{white-space:nowrap}
+
+  .steps{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:20px}
+  .steps div{font-size:13px;color:var(--muted)}
+  .steps b{display:flex;align-items:center;gap:8px;font:800 italic 15px/1.1 var(--head);text-transform:uppercase;color:var(--ink);margin-bottom:4px}
+  .steps b em{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--ink);color:#fff;font-style:normal;font-size:12px;flex:none}
+
+  .foot{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:18px 44px;border-top:6px solid var(--red);background:#0b0102;color:#fff}
+  .foot .call{font:900 italic 34px/1 var(--head)}
+  .foot .call small{display:block;font:600 13px/1.4 var(--body);color:#d9c9cb;font-style:normal;margin-bottom:4px}
+  .foot .tag{font:800 italic 14px/1.2 var(--head);text-transform:uppercase;color:#ff3442;margin-top:6px}
+  .qr{width:104px;height:104px;background:#fff;border-radius:10px;padding:6px;flex:none}
+  .qr svg{width:100%;height:100%;display:block}
+  .qr-cap{font-size:11px;color:#d9c9cb;text-align:center;margin-top:4px}
+
+  @media (max-width:700px){
+    .top,main,.foot{padding-left:22px;padding-right:22px}
+    .tiers{grid-template-columns:1fr 1fr}.cols{grid-template-columns:1fr}.steps{grid-template-columns:1fr 1fr}
+    .brand h1{font-size:34px}.sheet{min-height:0}
+  }
+  @page{size:letter;margin:0}
+  @media print{
+    body{background:#fff;padding:0}
+    .bar{display:none}
+    .sheet{box-shadow:none;border-radius:0;max-width:none;min-height:100vh}
+    *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  }
+</style>
+</head>
+<body>
+<div class="bar">
+  <a href="./#rates">← Back to site</a>
+  <button type="button" onclick="print()">Print / Save PDF</button>
+</div>
+
+<article class="sheet">
+  <header class="top">
+    <div class="brand">
+      <img src="assets/logo.webp" alt="Deuce's Delivery logo">
+      <div><h1>Deuce's<br>Delivery</h1><p class="js-city">Wilmington, NC · Local delivery</p></div>
+    </div>
+    <div class="ttl"><h2>Delivery rate sheet</h2><span>Tarifas de entrega · Flat by distance · Effective <span id="eff"></span></span></div>
+  </header>
+
+  <main>
+    <div class="tiers" id="tiers"></div>
+    <p class="note">One flat price per trip, measured pickup to drop-off. Never a percentage of the order. · Un precio fijo por viaje.</p>
+
+    <div class="cols">
+      <section class="col">
+        <h3><i>🍽</i>For restaurants</h3>
+        <p class="es">Para restaurantes · Partner program</p>
+        <ul>
+          <li><span>Delivery, up to 5 / 10 / 20 mi</span><b class="js-trio"></b></li>
+          <li><span>Additional stop, same route</span><b>from $5</b></li>
+          <li><span>Reserved driver / service block</span><b>$100 / hr</b></li>
+          <li><span>Dedicated daily or weekly service</span><b>Custom plan</b></li>
+          <li><span>Invoice settled daily or weekly</span><b>Your terms</b></li>
+          <li><span>Commission on your sales</span><b>$0</b></li>
+        </ul>
+      </section>
+      <section class="col">
+        <h3><i>🏠</i>For customers</h3>
+        <p class="es">Para clientes · Order local</p>
+        <ul>
+          <li><span>Delivery, up to 5 / 10 / 20 mi</span><b class="js-trio"></b></li>
+          <li><span>Food price</span><b>Real menu price</b></li>
+          <li><span>Service fees or markups</span><b>None</b></li>
+          <li><span>Extra stop on the same trip</span><b>from $5</b></li>
+          <li><span>How to order</span><b>Call or text Deuce</b></li>
+        </ul>
+      </section>
+    </div>
+
+    <div class="steps">
+      <div><b><em>1</em>Order</b>Customer orders from the restaurant or calls Deuce.</div>
+      <div><b><em>2</em>Request</b>Deuce gets the address, phone and pickup time.</div>
+      <div><b><em>3</em>Deliver</b>Picked up on time, delivered hot, confirmed.</div>
+      <div><b><em>4</em>Settle</b>Restaurants pay Deuce daily or weekly.</div>
+    </div>
+  </main>
+
+  <footer class="foot">
+    <div>
+      <div class="call"><small>Call or text to order · Llama o escribe</small><span class="js-phone"></span></div>
+      <div class="tag">Order local. Save money. Call Deuce!</div>
+    </div>
+    <div><div class="qr" id="qr" role="img" aria-label="QR code to call Deuce"></div><div class="qr-cap">Scan to call</div></div>
+  </footer>
+</article>
+
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+<script type="module">
+  import { RATES } from "./lib/rates.js";
+  import { BIZ } from "./lib/biz.js";
+  const labels = ["Up to 5 mi", "5 – 10 mi", "10 – 20 mi"];
+  document.getElementById("tiers").innerHTML =
+    RATES.map((t, i) => `<div class="tier${i === 0 ? " hot" : ""}"><b>$${t.price}</b><span>${labels[i] || "Up to " + t.max + " mi"}</span></div>`).join("") +
+    `<div class="tier quote"><b>Quote</b><span>Over 20 mi</span></div>`;
+  document.querySelectorAll(".js-trio").forEach(el => el.textContent = RATES.map(t => "$" + t.price).join(" / "));
+  document.querySelector(".js-phone").textContent = BIZ.phoneDisplay;
+  document.getElementById("eff").textContent = new Date().toLocaleDateString("en-US", { month: "long", year: "numeric" });
+  if (window.qrcode) {
+    const q = qrcode(0, "M"); q.addData("tel:+1" + BIZ.phone); q.make();
+    document.getElementById("qr").innerHTML = q.createSvgTag({ cellSize: 4, margin: 0, scalable: true });
+  }
+</script>
+</body>
+</html>

@@ -248,13 +248,6 @@ $$("[data-hr]").forEach(b => b.addEventListener("click", () => {
   hours = Math.max(0, Math.min(12, hours + +b.dataset.hr)); $("#hours").textContent = hours + " h"; updateMeter(false);
 }));
 
-/* ---------- rate sheet: print just the sheet ---------- */
-$("#printRates")?.addEventListener("click", () => {
-  document.body.classList.add("print-rates");
-  addEventListener("afterprint", () => document.body.classList.remove("print-rates"), { once: true });
-  print();
-});
-
 /* ---------- live log: completed deliveries from HQ (public fields only) ---------- */
 var liveRows = null;
 function ago(iso) {

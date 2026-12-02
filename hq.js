@@ -1,7 +1,6 @@
 /* Deuce's HQ — owner-only: snap a receipt, check it, save, invoice, log. */
 import { feeFor, STOP_FEE } from "./lib/rates.js";
-
-const BIZ = { name: "Deuce's Delivery", phone: "(645) 201-4820", city: "Wilmington, NC" }; // keep in step with app.js CONFIG
+import { BIZ } from "./lib/biz.js";
 const $ = (s, r = document) => r.querySelector(s);
 const PASS_KEY = "deuce-hq";
 let pass = localStorage.getItem(PASS_KEY) || "";
@@ -95,6 +94,7 @@ function openForm(d) {
     orderTotal: draft.orderTotal || "", miles: draft.miles ?? "", extraStops: 0, completedAt: localNow(),
   }).forEach(([k, v]) => { F(k).value = v ?? ""; });
   F("miles").dataset.source = draft.miles == null ? "manual" : draft.milesSource;
+  F("fee").removeAttribute("data-edited"); F("paidAmount").removeAttribute("data-edited"); $("#paidWrap").hidden = true;
   $("#items").innerHTML = (draft.items || []).map(i => `<li><span>${i.qty} × ${esc(i.name)}</span><b>${money2(i.amount)}</b></li>`).join("");
   $("#milesNote").textContent = draft.milesNote || "";
   $("#formMsg").textContent = "";
@@ -104,20 +104,27 @@ function openForm(d) {
   (r.name ? F("miles") : F("r_name")).focus({ preventScroll: true });
 }
 
+const tierName = mi => mi == null || isNaN(mi) ? "Add the miles" : mi > 20 ? "Over 20 mi · custom quote" : mi <= 5 ? "Up to 5 mi" : mi <= 10 ? "5–10 mi" : "10–20 mi";
+const totalNow = () => (parseFloat(F("fee").value) || 0) + Math.max(0, parseInt(F("extraStops").value) || 0) * STOP_FEE;
+
 function updateFee() {
   const raw = F("miles").value.trim(), mi = raw === "" ? null : parseFloat(raw);
   const src = F("miles").dataset.source;
   $("#milesSrc").textContent = src === "route" ? "· driving route" : src === "estimate" ? "· estimate" : "";
-  const fee = feeFor(mi), over = mi != null && fee == null;
-  $("#customWrap").hidden = !over;
+  const rate = feeFor(mi);
+  // The rate card fills the fee until the owner types his own (e.g. what the restaurant actually paid)
+  if (!F("fee").dataset.edited) F("fee").value = rate ?? "";
+  $("#feeHint").textContent = rate == null ? (mi > 20 ? "· quote" : "") : +F("fee").value === rate ? "· rate card" : `· rate card $${rate}`;
   const stops = Math.max(0, parseInt(F("extraStops").value) || 0);
-  const base = over ? parseFloat(F("customFee").value) || 0 : fee || 0;
-  const tier = mi == null || isNaN(mi) ? "Add the miles" : over ? "Over 20 mi · custom quote" : mi <= 5 ? "Up to 5 mi" : mi <= 10 ? "5–10 mi" : "10–20 mi";
-  $("#feeLabel").textContent = `Delivery fee · ${tier}${stops ? ` + ${stops} stop${stops > 1 ? "s" : ""}` : ""}`;
-  $("#feeOut").textContent = money(base + stops * STOP_FEE);
+  $("#feeLabel").textContent = `Delivery fee · ${tierName(mi)}${stops ? ` + ${stops} stop${stops > 1 ? "s" : ""}` : ""}`;
+  $("#feeOut").textContent = money(totalNow());
+  if (!F("paidAmount").dataset.edited) F("paidAmount").value = totalNow() || "";
 }
 F("miles").addEventListener("input", () => { F("miles").dataset.source = "manual"; updateFee(); });
-["extraStops", "customFee"].forEach(n => F(n).addEventListener("input", updateFee));
+F("fee").addEventListener("input", () => { F("fee").dataset.edited = "1"; updateFee(); });
+F("paidAmount").addEventListener("input", () => { F("paidAmount").dataset.edited = "1"; });
+F("paid").addEventListener("change", () => { $("#paidWrap").hidden = !F("paid").checked; });
+F("extraStops").addEventListener("input", updateFee);
 $("#cancelBtn").addEventListener("click", () => { form.hidden = true; $("#snapStatus").hidden = true; });
 
 form.addEventListener("submit", async e => {
@@ -128,7 +135,8 @@ form.addEventListener("submit", async e => {
     customer: { name: v("c_name"), phone: v("c_phone"), address: v("c_address"), city: v("c_city") },
     orderNo: v("orderNo"), ticket: v("ticket"), date: v("date"), time: v("time"),
     items: draft?.items || [], orderTotal: v("orderTotal"),
-    miles: v("miles"), milesSource: F("miles").dataset.source, extraStops: v("extraStops"), customFee: v("customFee"),
+    miles: v("miles"), milesSource: F("miles").dataset.source, extraStops: v("extraStops"), fee: v("fee"),
+    paid: F("paid").checked, paidAmount: v("paidAmount"),
     completedAt: new Date(v("completedAt")).toISOString(), notes: v("notes"),
   };
   const btn = $("#saveBtn"); btn.disabled = true; $("#formMsg").textContent = "Saving…";
@@ -145,17 +153,21 @@ form.addEventListener("submit", async e => {
 function showInvoice(d) {
   const r = d.restaurant, c = d.customer;
   const tier = d.customQuote ? "Over 20 mi · agreed rate" : d.miles <= 5 ? "Up to 5 mi" : d.miles <= 10 ? "5–10 mi" : "10–20 mi";
+  const due = Math.max(0, d.total - (d.paidAmount || 0));
   const addr = [r.address, [r.city, [r.state, r.zip].filter(Boolean).join(" ")].filter(Boolean).join(", ")].filter(Boolean);
   const inv = $("#invoice");
   inv.innerHTML = `
     <div class="inv-actions no-print">
       <button type="button" class="btn btn-ghost btn-sm" data-act="back"><i data-lucide="arrow-left"></i> Back</button>
       <button type="button" class="btn btn-sm" data-act="print"><i data-lucide="printer"></i> Print / Save PDF</button>
+      ${d.paid ? `<button type="button" class="btn btn-ghost btn-sm" data-act="unpaid"><i data-lucide="rotate-ccw"></i> Mark unpaid</button>`
+        : `<span class="pay-inline"><input type="text" inputmode="decimal" id="payAmt" value="${d.total}" aria-label="Amount paid"><button type="button" class="btn btn-ghost btn-sm" data-act="paid"><i data-lucide="badge-check"></i> Mark paid</button></span>`}
       <button type="button" class="btn btn-ghost btn-sm danger" data-act="delete"><i data-lucide="trash-2"></i> Delete</button>
     </div>
-    <article class="inv-sheet">
+    <article class="inv-sheet${d.paid ? " is-paid" : ""}">
+      ${d.paid ? `<div class="inv-stamp" aria-label="Paid">Paid<small>${money2(d.paidAmount)}${d.paidAt ? " · " + new Date(d.paidAt).toLocaleDateString([], { month: "short", day: "numeric" }) : ""}</small></div>` : ""}
       <header class="inv-head">
-        <div class="inv-brand"><img src="assets/logo.webp" alt="" width="64" height="64"><div><b>${BIZ.name}</b><span>${BIZ.city} · ${BIZ.phone}</span></div></div>
+        <div class="inv-brand"><img src="assets/logo.webp" alt="" width="64" height="64"><div><b>${BIZ.name}</b><span>${BIZ.city} · ${BIZ.phoneDisplay}</span></div></div>
         <div class="inv-no"><h1>Invoice</h1><span>${esc(d.invoiceNo)}</span><span>${new Date(d.completedAt).toLocaleDateString([], { year: "numeric", month: "long", day: "numeric" })}</span></div>
       </header>
       <div class="inv-parties">
@@ -172,7 +184,10 @@ function showInvoice(d) {
           <tr><td>Delivery fee · ${tier}</td><td class="r">${money2(d.fee)}</td></tr>
           ${d.extraStops ? `<tr><td>Additional stops · ${d.extraStops} × ${money2(d.stopFee)}</td><td class="r">${money2(d.extraStops * d.stopFee)}</td></tr>` : ""}
         </tbody>
-        <tfoot><tr><td>Total due</td><td class="r">${money2(d.total)}</td></tr></tfoot>
+        <tfoot>
+          <tr><td>Total</td><td class="r">${money2(d.total)}</td></tr>
+          ${d.paid ? `<tr class="sub"><td>Paid</td><td class="r">−${money2(d.paidAmount)}</td></tr><tr class="sub"><td>Balance due</td><td class="r">${money2(due)}</td></tr>` : ""}
+        </tfoot>
       </table>
       ${d.notes ? `<p class="inv-notes">${esc(d.notes)}</p>` : ""}
       <p class="inv-foot">Flat delivery rate by distance: $6 up to 5 mi · $12 for 5–10 mi · $20 for 10–20 mi. No percentage of your sale. Thank you for delivering local with Deuce's.</p>
@@ -182,6 +197,13 @@ function showInvoice(d) {
     const act = e.target.closest("[data-act]")?.dataset.act;
     if (act === "back") inv.hidden = true;
     if (act === "print") print();
+    if (act === "paid" || act === "unpaid") {
+      try {
+        const body = act === "paid" ? { key: d.key, paid: true, paidAmount: $("#payAmt").value } : { key: d.key, paid: false };
+        const { delivery } = await api("deliveries", { method: "PATCH", body: JSON.stringify(body) });
+        rows = rows.map(x => x.key === delivery.key ? delivery : x); renderLog(); showInvoice(delivery);
+      } catch (err) { alert(err.message); }
+    }
     if (act === "delete" && confirm(`Delete invoice ${d.invoiceNo}? It also leaves the public log. This cannot be undone.`)) {
       try {
         await api("deliveries?key=" + encodeURIComponent(d.key), { method: "DELETE" });
@@ -203,13 +225,17 @@ function renderLog() {
   const sum = (from) => rows.filter(d => new Date(d.completedAt) >= from);
   const today = sum(day0), week = sum(week0);
   const tot = a => money(a.reduce((s, d) => s + d.total, 0));
+  const owed = rows.filter(d => !d.paid);
   $("#stats").innerHTML = [
-    ["Today", today.length, tot(today)], ["This week", week.length, tot(week)], ["All logged", rows.length, tot(rows)],
+    ["Today", today.length, tot(today)], ["This week", week.length, tot(week)],
+    ["Paid in", rows.length - owed.length, money(rows.reduce((s, d) => s + (d.paid ? d.paidAmount : 0), 0))],
+    ["Still owed", owed.length, tot(owed)],
   ].map(([k, n, $$]) => `<div class="stat"><small>${k}</small><b>${n}</b><span>${$$}</span></div>`).join("");
   $("#logEmpty").hidden = rows.length > 0; $("#logEmpty").textContent = "No deliveries logged yet.";
   $("#logBody").innerHTML = rows.map((d, i) => `<tr data-i="${i}" tabindex="0">
     <td>${when(d.completedAt)}</td><td>${esc(d.restaurant.name)}</td><td>${esc(d.customer.city || d.restaurant.city)}</td>
-    <td class="r">${d.miles}</td><td class="r">${money(d.total)}</td><td class="mono">${esc(d.invoiceNo)}</td></tr>`).join("");
+    <td class="r">${d.miles}</td><td class="r">${money(d.total)}</td>
+    <td>${d.paid ? `<span class="tag paid">Paid ${money(d.paidAmount)}</span>` : `<span class="tag due">Due</span>`}</td><td class="mono">${esc(d.invoiceNo)}</td></tr>`).join("");
 }
 const openRow = e => { const tr = e.target.closest("tr[data-i]"); if (tr) showInvoice(rows[+tr.dataset.i]); };
 $("#logBody").addEventListener("click", openRow);
