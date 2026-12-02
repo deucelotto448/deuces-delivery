@@ -7,7 +7,7 @@ Owner HQ: `hq.html`, `hq.css`, `hq.js`. Backend: `functions/` (Cloudflare Pages 
 
 - **Phone number:** set `CONFIG.phone` at the top of `app.js` (and `lib/biz.js` for invoices and the rate sheet).
 - **Rates (one card for restaurants and customers):** $6 up to 5 mi · $12 for 5–10 mi · $20 for 10–20 mi · over 20 mi is a quote.
-  Add-ons: +$5 per extra stop · +$15 catering / large order · $100/hr reserved driver. No commission, service fee or markup.
+  Add-ons: +$5 per extra stop · +$11 catering / large order · $100/hr reserved driver. No commission, service fee or markup.
   Edit `TIERS`/add-ons in `app.js` (public page) **and** `lib/rates.js` (HQ, server, rate sheet) together. App comparison figures (`APPS`) live in both too.
 - **Printable rate sheet:** `rate-sheet.html` (one letter page, linked from the Rates section).
 - **Hosting:** Cloudflare Pages. Build command: none. Output directory: `/`.
@@ -27,7 +27,7 @@ The receipt photo is not stored. Customer details are kept only in the owner's l
 
 ## Cloudflare setup
 
-Step by step, including previewing a branch with your own HQ password before it reaches `main`:
+The 3 steps left (Git and KV are already connected):
 **[docs/CLOUDFLARE-SETUP.md](docs/CLOUDFLARE-SETUP.md)**.
 
 ## Preview locally

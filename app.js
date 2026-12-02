@@ -15,7 +15,7 @@ const TIERS = [
   { max: 20, price: 20, en: "Over 10–20 miles", es: "Más de 10–20 millas", short: "10–20" },
   { max: Infinity, price: null, en: "Over 20 miles · custom quote", es: "Más de 20 millas · cotización", short: "20+" },
 ];
-const STOP_FROM = 5, HOUR_FROM = 100, CATER_FEE = 15, MAX_MI = 22, QUOTE = TIERS.length - 1;
+const STOP_FROM = 5, HOUR_FROM = 100, CATER_FEE = 11, MAX_MI = 22, QUOTE = TIERS.length - 1;
 /* What the big apps charge restaurants, from their published pricing (Dec 2026). Same as APPS in lib/rates.js. */
 const APPS = { doordash: { low: 0.15, high: 0.30 }, ezcater: { rate: 0.15, card: 0.0299 } };
 
