@@ -148,7 +148,7 @@
       </svg>
       <div class="meter-read" aria-live="polite">
         <div class="price" id="price">$6</div>
-        <div class="price-sub" id="priceSub">Up to 3 miles</div>
+        <div class="price-sub" id="priceSub">Up to 5 miles</div>
       </div>
     </div>
 
@@ -168,12 +168,12 @@
           <g id="tripB" class="trip-b"><circle r="15" class="ping"/><g class="pin"><path d="M0 -15 C -10 -26 -10 -40 0 -40 C 10 -40 10 -26 0 -15 Z"/><circle cy="-31" r="3.6" class="dot"/></g></g>
           <g id="tripCar" class="trip-car"><g class="bob"><circle r="13"/><image href="assets/logo.webp" x="-11" y="-11" width="22" height="22"/></g></g>
         </svg>
-        <div class="trip-tag" id="tripTag"><b id="tripMi">2.5 mi</b><span id="tripPrice">$6</span></div>
+        <div class="trip-tag" id="tripTag"><b id="tripMi">3 mi</b><span id="tripPrice">$6</span></div>
         <span class="trip-end a" data-en="Pickup" data-es="Recogida">Pickup</span>
       </div>
 
-      <label class="mi-label" for="miles"><span data-en="Delivery distance" data-es="Distancia de entrega">Delivery distance</span> <output id="milesOut">2.5 mi</output></label>
-      <input type="range" id="miles" min="0.5" max="12" step="0.5" value="2.5" aria-describedby="priceSub">
+      <label class="mi-label" for="miles"><span data-en="Delivery distance" data-es="Distancia de entrega">Delivery distance</span> <output id="milesOut">3 mi</output></label>
+      <input type="range" id="miles" min="0.5" max="22" step="0.5" value="3" aria-describedby="priceSub">
       <div class="tiers" id="tiers" role="list"></div>
 
       <div class="addons">
@@ -207,6 +207,49 @@
       <p class="fine" data-en="Estimate only. Add-ons are &quot;from&quot; prices; final price is confirmed when you book." data-es="Solo un estimado. Los extras son precios &quot;desde&quot;; el precio final se confirma al reservar.">Estimate only. Add-ons are "from" prices; final price is confirmed when you book.</p>
     </div>
   </div>
+
+  <!-- Rate sheet: one card for restaurants, one for customers (rows come from TIERS in app.js) -->
+  <div class="ratesheet reveal" id="ratesheet">
+    <div class="rs-head">
+      <div>
+        <p class="kicker" data-en="Rate sheet · Flat by distance" data-es="Hoja de tarifas · Fija por distancia">Rate sheet · Flat by distance</p>
+        <h3 class="rs-title" data-en="One price per trip. That's it." data-es="Un precio por viaje. Y ya.">One price per trip. That's it.</h3>
+      </div>
+      <button type="button" class="btn btn-ghost btn-sm no-print" id="printRates"><i data-lucide="printer"></i><span data-en="Print rate sheet" data-es="Imprimir tarifas">Print rate sheet</span></button>
+    </div>
+    <div class="rs-grid">
+      <article class="rs-card">
+        <div class="rs-who"><i data-lucide="store"></i><h4 data-en="For restaurants" data-es="Para restaurantes">For restaurants</h4></div>
+        <table class="rs-table"><tbody class="js-rs-rows"></tbody></table>
+        <ul class="rs-list">
+          <li data-en="Additional stop on the same route: from $5" data-es="Parada adicional en la misma ruta: desde $5">Additional stop on the same route: from $5</li>
+          <li data-en="Reserved driver / service block: $100 per hour" data-es="Conductor reservado / bloque: $100 por hora">Reserved driver / service block: $100 per hour</li>
+          <li data-en="Daily or weekly invoice, settled on your terms" data-es="Factura diaria o semanal, según tu acuerdo">Daily or weekly invoice, settled on your terms</li>
+          <li data-en="Never a percentage of your sale" data-es="Nunca un porcentaje de tu venta">Never a percentage of your sale</li>
+        </ul>
+      </article>
+      <article class="rs-card">
+        <div class="rs-who"><i data-lucide="house"></i><h4 data-en="For customers" data-es="Para clientes">For customers</h4></div>
+        <table class="rs-table"><tbody class="js-rs-rows"></tbody></table>
+        <ul class="rs-list">
+          <li data-en="You pay the restaurant's real menu price" data-es="Pagas el precio real del menú">You pay the restaurant's real menu price</li>
+          <li data-en="No service fees, no markups, no surprises" data-es="Sin cargos de servicio, sin aumentos, sin sorpresas">No service fees, no markups, no surprises</li>
+          <li data-en="Call or text Deuce to order" data-es="Llama o envía un texto a Deuce para pedir">Call or text Deuce to order</li>
+        </ul>
+      </article>
+    </div>
+    <p class="fine rs-print-only"><span data-en="Deuce's Delivery" data-es="Deuce's Delivery">Deuce's Delivery</span> · <span class="js-phone-text">Call Deuce</span></p>
+  </div>
+</section>
+
+<!-- ============ LIVE LOG: completed deliveries (shown only when the log has entries) ============ -->
+<section class="section live" id="live" hidden aria-labelledby="liveTitle">
+  <div class="sec-head reveal">
+    <p class="kicker"><span class="live-dot" aria-hidden="true"></span><span data-en="Live delivery log" data-es="Registro en vivo">Live delivery log</span></p>
+    <h2 id="liveTitle" data-en="Just delivered." data-es="Recién entregado.">Just delivered.</h2>
+    <p class="sec-sub" id="liveSub"></p>
+  </div>
+  <ol class="live-list" id="liveList" aria-live="polite"></ol>
 </section>
 
 <!-- ============ HOW IT WORKS: THE ROUTE ============ -->
@@ -275,6 +318,7 @@
   <img src="assets/logo.webp" alt="" width="36" height="36" loading="lazy">
   <span>© <span id="yr"></span> Deuce's Delivery · Wilmington, NC</span>
   <span class="foot-tag" data-en="Local. Reliable. Profitable." data-es="Local. Confiable. Rentable.">Local. Reliable. Profitable.</span>
+  <a class="foot-hq" href="hq.html" aria-label="Owner HQ">HQ</a>
 </footer>
 
 <!-- QR: scan to call or text Deuce -->

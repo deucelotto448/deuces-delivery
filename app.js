@@ -7,15 +7,15 @@ const CONFIG = {
   siteUrl: "https://deucelotto448.github.io/deuces-delivery/", // site QR link (live GitHub Pages)
 };
 
-/* Partner rates from the Deuce's rate card (single source for the page) */
+/* Delivery rates for restaurants and customers (the page's single source).
+   HQ invoices use lib/rates.js: change both together. */
 const TIERS = [
-  { max: 3,  price: 6,  en: "Up to 3 miles",   es: "Hasta 3 millas",   short: "≤3" },
-  { max: 5,  price: 7,  en: "Over 3–5 miles",  es: "Más de 3–5 millas", short: "3–5" },
-  { max: 7,  price: 9,  en: "Over 5–7 miles",  es: "Más de 5–7 millas", short: "5–7" },
-  { max: 10, price: 12, en: "Over 7–10 miles", es: "Más de 7–10 millas", short: "7–10" },
-  { max: Infinity, price: null, en: "Over 10 miles · custom quote", es: "Más de 10 millas · cotización", short: "10+" },
+  { max: 5,  price: 6,  en: "Up to 5 miles",    es: "Hasta 5 millas",     short: "≤5" },
+  { max: 10, price: 12, en: "Over 5–10 miles",  es: "Más de 5–10 millas",  short: "5–10" },
+  { max: 20, price: 20, en: "Over 10–20 miles", es: "Más de 10–20 millas", short: "10–20" },
+  { max: Infinity, price: null, en: "Over 20 miles · custom quote", es: "Más de 20 millas · cotización", short: "20+" },
 ];
-const STOP_FROM = 5, HOUR_FROM = 100, MAX_MI = 12;
+const STOP_FROM = 5, HOUR_FROM = 100, MAX_MI = 22, QUOTE = TIERS.length - 1;
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -84,7 +84,7 @@ function applyLang() {
   btn.children[0].classList.toggle("on", lang === "en");
   btn.children[1].classList.toggle("on", lang === "es");
   btn.setAttribute("aria-label", lang === "en" ? "Cambiar a español" : "Switch to English");
-  renderTiers(); updateMeter(false);
+  renderTiers(); updateMeter(false); renderLive();
 }
 $("#langBtn").addEventListener("click", () => {
   lang = lang === "en" ? "es" : "en";
@@ -101,7 +101,7 @@ let stops = 0, hours = 0, shown = 6, lastTier = -1;
 (function ticks() {
   const g = $("#gTicks"), NS = "http://www.w3.org/2000/svg";
   for (let m = 0; m <= MAX_MI; m++) {
-    const a = Math.PI - (m / MAX_MI) * Math.PI, major = [0, 3, 5, 7, 10, 12].includes(m);
+    const a = Math.PI - (m / MAX_MI) * Math.PI, major = [0, 5, 10, 15, 20].includes(m);
     const r1 = 136, r2 = major ? 118 : 126;
     const l = document.createElementNS(NS, "line");
     l.setAttribute("x1", 200 + r1 * Math.cos(a)); l.setAttribute("y1", 210 - r1 * Math.sin(a));
@@ -111,7 +111,7 @@ let stops = 0, hours = 0, shown = 6, lastTier = -1;
     if (major) {
       const t = document.createElementNS(NS, "text");
       t.setAttribute("x", 200 + 102 * Math.cos(a)); t.setAttribute("y", 214 - 102 * Math.sin(a));
-      t.setAttribute("class", "g-lab"); t.textContent = m === 12 ? "10+" : m;
+      t.setAttribute("class", "g-lab"); t.textContent = m;
       g.appendChild(t);
     }
   }
@@ -121,13 +121,15 @@ let stops = 0, hours = 0, shown = 6, lastTier = -1;
 function tierIndex(mi) { return TIERS.findIndex(t => mi <= t.max); }
 
 function renderTiers() {
+  const row = t => `<tr><th>${t[lang]}</th><td>${t.price ? "$" + t.price : (lang === "en" ? "Quote" : "Cotizar")}</td></tr>`;
+  $$(".js-rs-rows").forEach(tb => { tb.innerHTML = TIERS.map(row).join(""); });
   const wrap = $("#tiers");
   wrap.innerHTML = TIERS.map((t, i) =>
     `<button type="button" class="tier" role="listitem" data-i="${i}"><b>${t.price ? "$" + t.price : "Quote"}</b><small>${t.short} mi</small></button>`).join("");
   wrap.onclick = e => {
     const b = e.target.closest(".tier"); if (!b) return;
     const i = +b.dataset.i;
-    miles.value = i === 0 ? 2.5 : i === 4 ? 11 : (TIERS[i - 1].max + TIERS[i].max) / 2;
+    miles.value = i === 0 ? 3 : i === QUOTE ? 21 : (TIERS[i - 1].max + TIERS[i].max) / 2;
     updateMeter(true);
   };
 }
@@ -156,7 +158,7 @@ const trip = (function () {
 
   // Tier break markers along the road
   const marks = $("#tripMarks");
-  [3, 5, 7, 10].forEach(m => {
+  [5, 10, 20].forEach(m => {
     const p = pt(m / MAX_MI);
     const c = document.createElementNS(NS, "circle");
     c.setAttribute("cx", p.x); c.setAttribute("cy", p.y); c.setAttribute("r", 3.2); c.setAttribute("class", "trip-mark");
@@ -209,7 +211,7 @@ const trip = (function () {
 
 function updateMeter(animate = true) {
   const mi = +miles.value, i = tierIndex(mi), t = TIERS[i];
-  $("#milesOut").textContent = (mi >= MAX_MI ? "12+" : mi) + " mi";
+  $("#milesOut").textContent = (mi > 20 ? "20+" : mi) + " mi";
   miles.style.setProperty("--p", ((mi - 0.5) / (MAX_MI - 0.5)) * 100 + "%");
   const frac = Math.min(mi, MAX_MI) / MAX_MI;
   needle.style.transform = `rotate(${-90 + frac * 180}deg)`;
@@ -226,7 +228,7 @@ function updateMeter(animate = true) {
     total.textContent = lang === "en" ? "Let's talk" : "Hablemos";
   } else {
     price.classList.remove("quote");
-    if (lastTier === 4 || !animate) { cancelAnimationFrame(countRaf); shown = t.price; price.textContent = "$" + t.price; }
+    if (lastTier === QUOTE || !animate) { cancelAnimationFrame(countRaf); shown = t.price; price.textContent = "$" + t.price; }
     else countTo(t.price);
     total.textContent = "$" + (t.price + stops * STOP_FROM + hours * HOUR_FROM).toFixed(2);
   }
@@ -245,6 +247,49 @@ $$("[data-step]").forEach(b => b.addEventListener("click", () => {
 $$("[data-hr]").forEach(b => b.addEventListener("click", () => {
   hours = Math.max(0, Math.min(12, hours + +b.dataset.hr)); $("#hours").textContent = hours + " h"; updateMeter(false);
 }));
+
+/* ---------- rate sheet: print just the sheet ---------- */
+$("#printRates")?.addEventListener("click", () => {
+  document.body.classList.add("print-rates");
+  addEventListener("afterprint", () => document.body.classList.remove("print-rates"), { once: true });
+  print();
+});
+
+/* ---------- live log: completed deliveries from HQ (public fields only) ---------- */
+var liveRows = null;
+function ago(iso) {
+  const m = Math.max(0, Math.round((Date.now() - Date.parse(iso)) / 60000));
+  const es = lang === "es";
+  if (m < 1) return es ? "ahora" : "just now";
+  if (m < 60) return es ? `hace ${m} min` : `${m} min ago`;
+  const h = Math.round(m / 60);
+  if (h < 24) return es ? `hace ${h} h` : `${h} hr ago`;
+  return new Date(iso).toLocaleDateString(es ? "es" : "en", { month: "short", day: "numeric" });
+}
+function renderLive() {
+  const sec = $("#live"); if (!sec || !liveRows) return;
+  sec.hidden = liveRows.length === 0;
+  const week = liveRows.filter(d => Date.now() - Date.parse(d.t) < 7 * 864e5).length;
+  $("#liveSub").textContent = lang === "es"
+    ? `${week} ${week === 1 ? "entrega completada" : "entregas completadas"} esta semana. Viajes reales, registrados por Deuce.`
+    : `${week} ${week === 1 ? "delivery" : "deliveries"} completed this week. Real runs, logged by Deuce.`;
+  const esc = s => String(s ?? "").replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+  $("#liveList").innerHTML = liveRows.slice(0, 8).map(d => `<li class="live-item">
+    <i data-lucide="package-check"></i>
+    <div><b>${esc(d.r)}</b><span><i data-lucide="arrow-right"></i>${esc(d.c)}</span></div>
+    <span class="live-mi">${d.mi} mi</span><time datetime="${esc(d.t)}">${ago(d.t)}</time></li>`).join("");
+  window.lucide && lucide.createIcons();
+}
+async function loadLive() {
+  try {
+    const res = await fetch("api/deliveries", { headers: { accept: "application/json" } });
+    if (!res.ok) return;                       // no backend here (e.g. a plain file host): keep the section hidden
+    liveRows = (await res.json()).deliveries || [];
+    renderLive();
+  } catch { /* offline: leave as is */ }
+}
+loadLive();
+setInterval(() => { if (!document.hidden) loadLive(); }, 60000);
 
 applyLang();
 

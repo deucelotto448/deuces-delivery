@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Deuce's HQ</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0a0000">
+<link rel="icon" href="assets/logo.webp">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Kanit:ital,wght@0,400;0,600;1,700;1,800;1,900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="hq.css">
+</head>
+<body class="hq">
+
+<header class="hq-top no-print">
+  <a href="./" class="nav-brand" aria-label="Back to the site"><img src="assets/logo.webp" alt="" width="36" height="36"><span>DEUCE'S HQ</span></a>
+  <button type="button" class="hq-lock" id="lockBtn" hidden><i data-lucide="lock"></i> Lock</button>
+</header>
+
+<!-- ============ LOCK SCREEN ============ -->
+<section class="hq-gate" id="gate">
+  <form id="gateForm" class="hq-card gate-card">
+    <img src="assets/logo.webp" alt="" width="96" height="96" class="gate-logo">
+    <h1>Owner HQ</h1>
+    <label for="pass">Passcode</label>
+    <input id="pass" type="password" autocomplete="current-password" required>
+    <button class="btn" type="submit"><i data-lucide="log-in"></i> Open HQ</button>
+    <p class="hq-msg" id="gateMsg" role="alert"></p>
+  </form>
+</section>
+
+<main class="hq-app" id="app" hidden>
+
+  <!-- ============ SNAP A RECEIPT ============ -->
+  <section class="hq-card no-print" id="snapCard">
+    <h2>Log a delivery</h2>
+    <p class="hq-sub">Snap or upload the receipt. Deuce reads the address and order, works out the miles and the fee, then you check it and save.</p>
+    <div class="snap-row">
+      <label class="btn btn-xl snap-btn"><i data-lucide="camera"></i> Snap receipt
+        <input type="file" accept="image/*" capture="environment" id="snapCam" hidden></label>
+      <label class="btn btn-ghost btn-xl snap-btn"><i data-lucide="image-up"></i> Upload photo
+        <input type="file" accept="image/*" id="snapFile" hidden></label>
+      <button type="button" class="btn btn-ghost btn-xl snap-btn" id="manualBtn"><i data-lucide="keyboard"></i> Type it in</button>
+    </div>
+    <div class="snap-status" id="snapStatus" hidden>
+      <img id="snapPreview" alt="Receipt photo">
+      <p id="snapMsg" role="status"></p>
+    </div>
+  </section>
+
+  <!-- ============ CHECK + SAVE ============ -->
+  <form class="hq-card no-print" id="dForm" hidden>
+    <h2>Check &amp; save</h2>
+    <fieldset>
+      <legend>Restaurant (bill to)</legend>
+      <div class="grid g2">
+        <label>Name<input name="r_name" required></label>
+        <label>Phone<input name="r_phone" inputmode="tel"></label>
+        <label class="span2">Address<input name="r_address"></label>
+        <label>City<input name="r_city"></label>
+        <div class="grid g2 tight"><label>State<input name="r_state" maxlength="2"></label><label>ZIP<input name="r_zip" inputmode="numeric"></label></div>
+      </div>
+    </fieldset>
+    <fieldset>
+      <legend>Customer (delivered to)</legend>
+      <div class="grid g2">
+        <label>Name<input name="c_name"></label>
+        <label>Phone<input name="c_phone" inputmode="tel"></label>
+        <label class="span2">Address<input name="c_address"></label>
+        <label>City<input name="c_city"></label>
+      </div>
+    </fieldset>
+    <fieldset>
+      <legend>Order</legend>
+      <div class="grid g4">
+        <label>Order #<input name="orderNo"></label>
+        <label>Ticket #<input name="ticket"></label>
+        <label>Order date<input name="date" type="date"></label>
+        <label>Order time<input name="time" type="time"></label>
+      </div>
+      <ul class="items" id="items"></ul>
+      <label class="narrow">Order total ($)<input name="orderTotal" inputmode="decimal"></label>
+    </fieldset>
+    <fieldset>
+      <legend>Trip &amp; fee</legend>
+      <div class="grid g4">
+        <label>Miles <small id="milesSrc"></small><input name="miles" inputmode="decimal" required></label>
+        <label>Extra stops<input name="extraStops" type="number" min="0" max="20" value="0"></label>
+        <label id="customWrap" hidden>Agreed fee ($)<input name="customFee" inputmode="decimal"></label>
+        <label class="span2">Delivered at<input name="completedAt" type="datetime-local" required></label>
+      </div>
+      <p class="hq-note" id="milesNote"></p>
+      <label>Notes<input name="notes" maxlength="300"></label>
+      <div class="fee-box"><span id="feeLabel">Delivery fee</span><strong id="feeOut">$0</strong></div>
+    </fieldset>
+    <div class="form-actions">
+      <button type="button" class="btn btn-ghost" id="cancelBtn">Cancel</button>
+      <button class="btn" type="submit" id="saveBtn"><i data-lucide="check"></i> Save &amp; invoice</button>
+    </div>
+    <p class="hq-msg" id="formMsg" role="alert"></p>
+  </form>
+
+  <!-- ============ INVOICE ============ -->
+  <section class="invoice" id="invoice" hidden></section>
+
+  <!-- ============ LOG ============ -->
+  <section class="hq-card no-print" id="logCard">
+    <div class="log-head">
+      <h2>Delivery log</h2>
+      <button type="button" class="hq-lock" id="refreshBtn"><i data-lucide="refresh-cw"></i> Refresh</button>
+    </div>
+    <div class="stats" id="stats"></div>
+    <div class="log-scroll">
+      <table class="log">
+        <thead><tr><th>Delivered</th><th>Restaurant</th><th>To</th><th class="r">Miles</th><th class="r">Fee</th><th>Invoice</th></tr></thead>
+        <tbody id="logBody"></tbody>
+      </table>
+    </div>
+    <p class="hq-sub" id="logEmpty" hidden>No deliveries logged yet.</p>
+  </section>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/lucide@0.469.0/dist/umd/lucide.min.js" defer></script>
+<script type="module" src="hq.js"></script>
+</body>
+</html>
