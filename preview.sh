@@ -10,4 +10,4 @@ read -rs HQ_PASS; echo
 if [ ${#HQ_PASS} -lt 8 ]; then echo "Use at least 8 characters."; exit 1; fi
 
 echo "Starting preview at http://localhost:8788  (HQ: http://localhost:8788/hq.html)  · Ctrl+C to stop"
-exec npx --yes wrangler@4 pages dev . --kv DELIVERIES --port 8788 --binding "HQ_PASSCODE=$HQ_PASS"
+exec npx --yes wrangler@4 dev -c wrangler.local.jsonc --port 8788 --var "HQ_PASSCODE:$HQ_PASS"

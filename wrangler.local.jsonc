@@ -1,0 +1,16 @@
+// LOCAL PREVIEW ONLY (./preview.sh): same as wrangler.jsonc minus the AI binding, which needs a Cloudflare login.
+// Secrets are NOT in this file: HQ_PASSCODE is set in the Cloudflare dashboard only.
+{
+  "name": "deuces-delivery",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-11-29",
+  "assets": {
+    "directory": ".",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*"]
+  },
+  "kv_namespaces": [
+    { "binding": "DELIVERIES", "id": "925c4df2688044368a350b041f3f4c91", "preview_id": "91391f77c96b4eaf940076b327c3f5b3" }
+  ],
+  "observability": { "enabled": true }
+}

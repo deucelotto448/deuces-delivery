@@ -1,0 +1,24 @@
+# Only the public site is uploaded as static files; code, config and docs stay private.
+.git
+.github
+.claude
+.wrangler
+.dev.vars*
+.env*
+.DS_Store
+node_modules
+functions
+src
+docs
+ad
+wrangler.jsonc
+wrangler.toml
+package.json
+package-lock.json
+preview.sh
+README.md
+.gitignore
+.assetsignore
+lib/http.js
+lib/receipt.js
+wrangler.local.jsonc
