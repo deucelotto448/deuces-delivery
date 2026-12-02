@@ -15,7 +15,9 @@ const TIERS = [
   { max: 20, price: 20, en: "Over 10–20 miles", es: "Más de 10–20 millas", short: "10–20" },
   { max: Infinity, price: null, en: "Over 20 miles · custom quote", es: "Más de 20 millas · cotización", short: "20+" },
 ];
-const STOP_FROM = 5, HOUR_FROM = 100, MAX_MI = 22, QUOTE = TIERS.length - 1;
+const STOP_FROM = 5, HOUR_FROM = 100, CATER_FEE = 15, MAX_MI = 22, QUOTE = TIERS.length - 1;
+/* What the big apps charge restaurants, from their published pricing (Dec 2026). Same as APPS in lib/rates.js. */
+const APPS = { doordash: { low: 0.15, high: 0.30 }, ezcater: { rate: 0.15, card: 0.0299 } };
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -84,7 +86,7 @@ function applyLang() {
   btn.children[0].classList.toggle("on", lang === "en");
   btn.children[1].classList.toggle("on", lang === "es");
   btn.setAttribute("aria-label", lang === "en" ? "Cambiar a español" : "Switch to English");
-  renderTiers(); updateMeter(false); renderLive();
+  renderTiers(); updateMeter(false); renderLive(); renderCompare();
 }
 $("#langBtn").addEventListener("click", () => {
   lang = lang === "en" ? "es" : "en";
@@ -96,7 +98,7 @@ $("#langBtn").addEventListener("click", () => {
 const miles = $("#miles"), price = $("#price"), priceSub = $("#priceSub");
 const fill = $("#gFill"), needle = $("#gNeedle"), total = $("#total");
 const ARC = Math.PI * 160;
-let stops = 0, hours = 0, shown = 6, lastTier = -1;
+let stops = 0, hours = 0, cater = false, shown = 6, lastTier = -1;
 
 (function ticks() {
   const g = $("#gTicks"), NS = "http://www.w3.org/2000/svg";
@@ -230,10 +232,10 @@ function updateMeter(animate = true) {
     price.classList.remove("quote");
     if (lastTier === QUOTE || !animate) { cancelAnimationFrame(countRaf); shown = t.price; price.textContent = "$" + t.price; }
     else countTo(t.price);
-    total.textContent = "$" + (t.price + stops * STOP_FROM + hours * HOUR_FROM).toFixed(2);
+    total.textContent = "$" + (t.price + stops * STOP_FROM + hours * HOUR_FROM + (cater ? CATER_FEE : 0)).toFixed(2);
   }
   if (trip) {
-    const est = t.price == null ? null : t.price + stops * STOP_FROM + hours * HOUR_FROM;
+    const est = t.price == null ? null : t.price + stops * STOP_FROM + hours * HOUR_FROM + (cater ? CATER_FEE : 0);
     trip(mi, $("#milesOut").textContent, est == null ? (lang === "en" ? "Quote" : "Cotizar") : "$" + (est % 1 ? est.toFixed(2) : est),
       animate, i !== lastTier);
   }
@@ -247,6 +249,45 @@ $$("[data-step]").forEach(b => b.addEventListener("click", () => {
 $$("[data-hr]").forEach(b => b.addEventListener("click", () => {
   hours = Math.max(0, Math.min(12, hours + +b.dataset.hr)); $("#hours").textContent = hours + " h"; updateMeter(false);
 }));
+function flip(btn, on) { btn.setAttribute("aria-checked", on); btn.classList.toggle("on", on); }
+$("#cater")?.addEventListener("click", e => { cater = !cater; flip(e.currentTarget, cater); updateMeter(false); });
+
+/* ---------- compare: what the restaurant pays per order, apps vs Deuce ---------- */
+var cmp = { order: 38, mi: 3, cater: false };
+function renderCompare() {
+  if (!$("#compare")) return;
+  const es = lang === "es", m2 = n => "$" + n.toFixed(2).replace(/\.00$/, "");
+  const deuce = TIERS[tierIndex(cmp.mi)].price + (cmp.cater ? CATER_FEE : 0);
+  let them, name, note, keep;
+  if (cmp.cater) {
+    const c = cmp.order * (APPS.ezcater.rate + APPS.ezcater.card);
+    them = m2(c); name = "ezCater"; keep = c - deuce;
+    note = es ? "cobrado al restaurante (15% + 2.99%)" : "taken from the restaurant (15% + 2.99%)";
+  } else {
+    const lo = cmp.order * APPS.doordash.low, hi = cmp.order * APPS.doordash.high;
+    them = `${m2(lo)}–${m2(hi)}`; name = "DoorDash"; keep = hi - deuce;
+    note = es ? "cobrado al restaurante (15–30%)" : "taken from the restaurant (15–30%)";
+  }
+  $("#cmpOrderOut").textContent = "$" + cmp.order;
+  $("#cmpOrder").style.setProperty("--p", ((cmp.order - 10) / 590) * 100 + "%");
+  $(".cmp-card.them em").hidden = cmp.cater; // the service-fee note is about consumer delivery apps
+  $("#cmpThemName").textContent = name; $("#cmpThem").textContent = them; $("#cmpUs").textContent = m2(deuce);
+  const n = $("#cmpThemNote"); n.textContent = note; n.removeAttribute("data-en"); n.removeAttribute("data-es");
+  $("#cmpSave").textContent = keep > 0
+    ? (es ? `Con Deuce, el restaurante se queda con hasta ${m2(keep)} más en este pedido.` : `With Deuce, the restaurant keeps up to ${m2(keep)} more on this order.`)
+    : (es ? "En pedidos pequeños las apps pueden costar menos al restaurante, pero el cliente paga sus cargos." : "On small orders an app can cost the restaurant less, but the customer pays the app's fees and markups.");
+}
+$("#cmpOrder")?.addEventListener("input", e => { cmp.order = +e.target.value; renderCompare(); });
+$$("#cmpMi button").forEach(b => b.addEventListener("click", () => {
+  cmp.mi = +b.dataset.mi;
+  $$("#cmpMi button").forEach(x => { const on = x === b; x.classList.toggle("on", on); x.setAttribute("aria-pressed", on); });
+  renderCompare();
+}));
+$("#cmpCater")?.addEventListener("click", e => {
+  cmp.cater = !cmp.cater; flip(e.currentTarget, cmp.cater);
+  if (cmp.cater && cmp.order < 150) { cmp.order = 360; $("#cmpOrder").value = 360; }
+  renderCompare();
+});
 
 /* ---------- live log: completed deliveries from HQ (public fields only) ---------- */
 var liveRows = null;

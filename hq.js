@@ -1,5 +1,5 @@
 /* Deuce's HQ — owner-only: snap a receipt, check it, save, invoice, log. */
-import { feeFor, STOP_FEE } from "./lib/rates.js";
+import { feeFor, STOP_FEE, CATERING_FEE } from "./lib/rates.js";
 import { BIZ } from "./lib/biz.js";
 const $ = (s, r = document) => r.querySelector(s);
 const PASS_KEY = "deuce-hq";
@@ -105,7 +105,7 @@ function openForm(d) {
 }
 
 const tierName = mi => mi == null || isNaN(mi) ? "Add the miles" : mi > 20 ? "Over 20 mi · custom quote" : mi <= 5 ? "Up to 5 mi" : mi <= 10 ? "5–10 mi" : "10–20 mi";
-const totalNow = () => (parseFloat(F("fee").value) || 0) + Math.max(0, parseInt(F("extraStops").value) || 0) * STOP_FEE;
+const totalNow = () => (parseFloat(F("fee").value) || 0) + Math.max(0, parseInt(F("extraStops").value) || 0) * STOP_FEE + (F("catering").checked ? CATERING_FEE : 0);
 
 function updateFee() {
   const raw = F("miles").value.trim(), mi = raw === "" ? null : parseFloat(raw);
@@ -116,7 +116,7 @@ function updateFee() {
   if (!F("fee").dataset.edited) F("fee").value = rate ?? "";
   $("#feeHint").textContent = rate == null ? (mi > 20 ? "· quote" : "") : +F("fee").value === rate ? "· rate card" : `· rate card $${rate}`;
   const stops = Math.max(0, parseInt(F("extraStops").value) || 0);
-  $("#feeLabel").textContent = `Delivery fee · ${tierName(mi)}${stops ? ` + ${stops} stop${stops > 1 ? "s" : ""}` : ""}`;
+  $("#feeLabel").textContent = `Delivery fee · ${tierName(mi)}${stops ? ` + ${stops} stop${stops > 1 ? "s" : ""}` : ""}${F("catering").checked ? " + catering" : ""}`;
   $("#feeOut").textContent = money(totalNow());
   if (!F("paidAmount").dataset.edited) F("paidAmount").value = totalNow() || "";
 }
@@ -125,6 +125,7 @@ F("fee").addEventListener("input", () => { F("fee").dataset.edited = "1"; update
 F("paidAmount").addEventListener("input", () => { F("paidAmount").dataset.edited = "1"; });
 F("paid").addEventListener("change", () => { $("#paidWrap").hidden = !F("paid").checked; });
 F("extraStops").addEventListener("input", updateFee);
+F("catering").addEventListener("change", updateFee);
 $("#cancelBtn").addEventListener("click", () => { form.hidden = true; $("#snapStatus").hidden = true; });
 
 form.addEventListener("submit", async e => {
@@ -135,7 +136,7 @@ form.addEventListener("submit", async e => {
     customer: { name: v("c_name"), phone: v("c_phone"), address: v("c_address"), city: v("c_city") },
     orderNo: v("orderNo"), ticket: v("ticket"), date: v("date"), time: v("time"),
     items: draft?.items || [], orderTotal: v("orderTotal"),
-    miles: v("miles"), milesSource: F("miles").dataset.source, extraStops: v("extraStops"), fee: v("fee"),
+    miles: v("miles"), milesSource: F("miles").dataset.source, extraStops: v("extraStops"), fee: v("fee"), catering: F("catering").checked,
     paid: F("paid").checked, paidAmount: v("paidAmount"),
     completedAt: new Date(v("completedAt")).toISOString(), notes: v("notes"),
   };
@@ -182,6 +183,7 @@ function showInvoice(d) {
         <thead><tr><th>Description</th><th class="r">Amount</th></tr></thead>
         <tbody>
           <tr><td>Delivery fee · ${tier}</td><td class="r">${money2(d.fee)}</td></tr>
+          ${d.catering ? `<tr><td>Catering / large order handling</td><td class="r">${money2(d.cateringFee)}</td></tr>` : ""}
           ${d.extraStops ? `<tr><td>Additional stops · ${d.extraStops} × ${money2(d.stopFee)}</td><td class="r">${money2(d.extraStops * d.stopFee)}</td></tr>` : ""}
         </tbody>
         <tfoot>
@@ -190,7 +192,7 @@ function showInvoice(d) {
         </tfoot>
       </table>
       ${d.notes ? `<p class="inv-notes">${esc(d.notes)}</p>` : ""}
-      <p class="inv-foot">Flat delivery rate by distance: $6 up to 5 mi · $12 for 5–10 mi · $20 for 10–20 mi. No percentage of your sale. Thank you for delivering local with Deuce's.</p>
+      <p class="inv-foot">One flat rate by distance for everyone: $6 up to 5 mi · $12 for 5–10 mi · $20 for 10–20 mi · +$5 per extra stop · +$15 catering. No percentage of your sale. Thank you for delivering local with Deuce's.</p>
     </article>`;
   inv.hidden = false; icons();
   inv.onclick = async e => {

@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Deuce's Delivery · Local delivery in Wilmington, NC</title>
-<meta name="description" content="Hungry? Skip the high app fees and call Deuce. Local food delivery, catering pickups, group orders and business deliveries in Wilmington, NC. No hidden fees. No menu markups.">
+<title>Deuce's Delivery · Local delivery in Whiteville &amp; Wilmington, NC</title>
+<meta name="description" content="Hungry? Skip the high app fees and call Deuce. Local food delivery, catering pickups, group orders and business deliveries in Whiteville and Wilmington, NC. One flat rate by distance. No commission, no service fees, no menu markups.">
 <meta name="theme-color" content="#0a0000">
-<meta property="og:title" content="Deuce's Delivery · Wilmington, NC">
+<meta property="og:title" content="Deuce's Delivery · Whiteville &amp; Wilmington, NC">
 <meta property="og:description" content="Order local. Save money. Call Deuce! Flat partner rates from $6.">
 <meta property="og:image" content="assets/logo.webp">
 <link rel="icon" href="assets/logo.webp">
@@ -27,6 +27,7 @@
   <nav class="nav-links" aria-label="Sections">
     <a href="#services" data-en="Services" data-es="Servicios">Services</a>
     <a href="#rates" data-en="Rates" data-es="Tarifas">Rates</a>
+    <a href="#compare" data-en="Vs. the apps" data-es="Vs. las apps">Vs. the apps</a>
     <a href="#how" data-en="How it works" data-es="Cómo funciona">How it works</a>
     <a href="#partners" data-en="Partners" data-es="Socios">Partners</a>
   </nav>
@@ -46,13 +47,13 @@
 
   <div class="hero-grid">
     <div class="hero-copy">
-      <p class="eyebrow reveal"><span class="dot"></span><span data-en="Now delivering · Wilmington, NC" data-es="Entregando ya · Wilmington, NC">Now delivering · Wilmington, NC</span></p>
+      <p class="eyebrow reveal"><span class="dot"></span><span data-en="Now delivering · Whiteville &amp; Wilmington, NC" data-es="Entregando ya · Whiteville y Wilmington, NC">Now delivering · Whiteville &amp; Wilmington, NC</span></p>
       <h1 class="hero-title">
         <span class="line"><span data-en="Hungry?" data-es="¿Hambre?">Hungry?</span></span>
         <span class="line"><span data-en="Skip the" data-es="Olvida las">Skip the</span> <em data-en="app fees." data-es="comisiones.">app fees.</em></span>
         <span class="line chrome" data-en="Call Deuce." data-es="Llama a Deuce.">Call Deuce.</span>
       </h1>
-      <p class="hero-sub reveal" data-en="Your favorite meals from local Wilmington restaurants, delivered fast by a real local driver. No hidden fees. No menu markups. Just reliable, affordable service." data-es="Tus comidas favoritas de restaurantes locales de Wilmington, entregadas rápido por un conductor local. Sin cargos ocultos. Sin precios inflados. Solo servicio confiable y económico.">Your favorite meals from local Wilmington restaurants, delivered fast by a real local driver. No hidden fees. No menu markups. Just reliable, affordable service.</p>
+      <p class="hero-sub reveal" data-en="Your favorite mom-and-pop spots, delivered fast by a real local driver. One flat price by distance, the same for restaurants and customers. No commission, no service fees, no menu markups." data-es="Tus restaurantes locales favoritos, entregados rápido por un conductor local. Un precio fijo por distancia, igual para restaurantes y clientes. Sin comisión, sin cargos de servicio, sin precios inflados.">Your favorite mom-and-pop spots, delivered fast by a real local driver. One flat price by distance, the same for restaurants and customers. No commission, no service fees, no menu markups.</p>
       <div class="hero-cta reveal">
         <a class="btn btn-xl js-call" href="#contact"><i data-lucide="phone-call"></i><span data-en="Call Deuce now" data-es="Llama a Deuce">Call Deuce now</span></a>
         <a class="btn btn-ghost btn-xl" href="#rates"><i data-lucide="gauge"></i><span data-en="See the rates" data-es="Ver tarifas">See the rates</span></a>
@@ -127,7 +128,7 @@
 <!-- ============ RATES: THE METER ============ -->
 <section class="section rates" id="rates">
   <div class="sec-head reveal">
-    <p class="kicker" data-en="Business delivery rates · Exclusive partner pricing" data-es="Tarifas para negocios · Precios exclusivos">Business delivery rates · Exclusive partner pricing</p>
+    <p class="kicker" data-en="One rate card · Restaurants and customers pay the same" data-es="Una sola tarifa · Restaurantes y clientes pagan igual">One rate card · Restaurants and customers pay the same</p>
     <h2 data-en="Drag the miles. Watch the price." data-es="Mueve las millas. Mira el precio.">Drag the miles. Watch the price.</h2>
     <p class="sec-sub" data-en="Flat rates by distance. No percentage cut of the order, ever." data-es="Tarifas fijas por distancia. Nunca un porcentaje del pedido.">Flat rates by distance. No percentage cut of the order, ever.</p>
   </div>
@@ -186,6 +187,13 @@
         </div>
         <div class="addon">
           <div>
+            <strong data-en="Catering / large order" data-es="Catering / pedido grande">Catering / large order</strong>
+            <small data-en="Trays, 10+ people or $150+ · +$15 handling" data-es="Bandejas, 10+ personas o $150+ · +$15 manejo">Trays, 10+ people or $150+ · +$15 handling</small>
+          </div>
+          <button type="button" class="toggle" id="cater" role="switch" aria-checked="false" aria-label="Catering or large order"><span></span></button>
+        </div>
+        <div class="addon">
+          <div>
             <strong data-en="Reserved driver / service block" data-es="Conductor reservado / bloque">Reserved driver / service block</strong>
             <small data-en="$100 per hour" data-es="$100 por hora">$100 per hour</small>
           </div>
@@ -204,7 +212,7 @@
         <span data-en="Estimated per delivery" data-es="Estimado por entrega">Estimated per delivery</span>
         <strong id="total">$6.00</strong>
       </div>
-      <p class="fine" data-en="Estimate only. Add-ons are &quot;from&quot; prices; final price is confirmed when you book." data-es="Solo un estimado. Los extras son precios &quot;desde&quot;; el precio final se confirma al reservar.">Estimate only. Add-ons are "from" prices; final price is confirmed when you book.</p>
+      <p class="fine" data-en="Same price whether the restaurant or the customer books. Miles are measured pickup to drop-off; final price is confirmed when you book." data-es="Mismo precio si reserva el restaurante o el cliente. Millas medidas de recogida a entrega; el precio final se confirma al reservar.">Same price whether the restaurant or the customer books. Miles are measured pickup to drop-off; final price is confirmed when you book.</p>
     </div>
   </div>
 
@@ -223,9 +231,10 @@
         <table class="rs-table"><tbody class="js-rs-rows"></tbody></table>
         <ul class="rs-list">
           <li data-en="Additional stop on the same route: from $5" data-es="Parada adicional en la misma ruta: desde $5">Additional stop on the same route: from $5</li>
+          <li data-en="Catering or large order: +$15 handling" data-es="Catering o pedido grande: +$15 de manejo">Catering or large order: +$15 handling</li>
           <li data-en="Reserved driver / service block: $100 per hour" data-es="Conductor reservado / bloque: $100 por hora">Reserved driver / service block: $100 per hour</li>
           <li data-en="Daily or weekly invoice, settled on your terms" data-es="Factura diaria o semanal, según tu acuerdo">Daily or weekly invoice, settled on your terms</li>
-          <li data-en="Never a percentage of your sale" data-es="Nunca un porcentaje de tu venta">Never a percentage of your sale</li>
+          <li data-en="Never a percentage of your sale. No contract, no signup fee" data-es="Nunca un porcentaje de tu venta. Sin contrato ni cuota">Never a percentage of your sale. No contract, no signup fee</li>
         </ul>
       </article>
       <article class="rs-card">
@@ -234,10 +243,76 @@
         <ul class="rs-list">
           <li data-en="You pay the restaurant's real menu price" data-es="Pagas el precio real del menú">You pay the restaurant's real menu price</li>
           <li data-en="No service fees, no markups, no surprises" data-es="Sin cargos de servicio, sin aumentos, sin sorpresas">No service fees, no markups, no surprises</li>
-          <li data-en="Call or text Deuce to order" data-es="Llama o envía un texto a Deuce para pedir">Call or text Deuce to order</li>
+          <li data-en="Same delivery price the restaurant pays: nothing added" data-es="El mismo precio de entrega que paga el restaurante">Same delivery price the restaurant pays: nothing added</li>
+          <li data-en="Call or text Deuce to order; pay the fee at the door" data-es="Llama o escribe a Deuce; paga la entrega en la puerta">Call or text Deuce to order; pay the fee at the door</li>
         </ul>
       </article>
     </div>
+  </div>
+</section>
+
+<!-- ============ COMPARE: Deuce vs the apps (numbers from lib-equivalent APPS in app.js) ============ -->
+<section class="section compare" id="compare">
+  <div class="sec-head reveal">
+    <p class="kicker" data-en="Deuce vs. the apps" data-es="Deuce vs. las apps">Deuce vs. the apps</p>
+    <h2 data-en="Keep the money in town." data-es="Que el dinero se quede aquí.">Keep the money in town.</h2>
+    <p class="sec-sub" data-en="Apps take a cut of every order. Deuce charges one flat price by distance. Slide your order and see the difference." data-es="Las apps se quedan con un porcentaje de cada pedido. Deuce cobra un precio fijo por distancia. Mueve el pedido y mira la diferencia.">Apps take a cut of every order. Deuce charges one flat price by distance. Slide your order and see the difference.</p>
+  </div>
+
+  <div class="cmp reveal">
+    <div class="cmp-controls">
+      <label class="mi-label" for="cmpOrder"><span data-en="Order total" data-es="Total del pedido">Order total</span> <output id="cmpOrderOut">$38</output></label>
+      <input type="range" id="cmpOrder" min="10" max="600" step="1" value="38">
+      <div class="cmp-row">
+        <span data-en="Distance" data-es="Distancia">Distance</span>
+        <div class="seg" id="cmpMi" role="group" aria-label="Distance">
+          <button type="button" data-mi="3" class="on" aria-pressed="true">≤5 mi</button>
+          <button type="button" data-mi="8" aria-pressed="false">5–10</button>
+          <button type="button" data-mi="15" aria-pressed="false">10–20</button>
+        </div>
+      </div>
+      <div class="cmp-row">
+        <span data-en="Catering / large order" data-es="Catering / pedido grande">Catering / large order</span>
+        <button type="button" class="toggle" id="cmpCater" role="switch" aria-checked="false" aria-label="Catering or large order"><span></span></button>
+      </div>
+    </div>
+
+    <div class="cmp-cards" aria-live="polite">
+      <article class="cmp-card them">
+        <small id="cmpThemName">DoorDash</small>
+        <b id="cmpThem">$5.70–$11.40</b>
+        <span id="cmpThemNote" data-en="taken from the restaurant (15–30%)" data-es="cobrado al restaurante (15–30%)">taken from the restaurant (15–30%)</span>
+        <em data-en="Customers often pay a service fee and higher app menu prices on top." data-es="Los clientes suelen pagar un cargo de servicio y precios más altos en la app.">Customers often pay a service fee and higher app menu prices on top.</em>
+      </article>
+      <article class="cmp-card us">
+        <small>Deuce's</small>
+        <b id="cmpUs">$6</b>
+        <span data-en="flat, whoever books" data-es="fijo, reserve quien reserve">flat, whoever books</span>
+        <em data-en="Real menu prices. No service fee. No commission." data-es="Precios reales del menú. Sin cargo de servicio. Sin comisión.">Real menu prices. No service fee. No commission.</em>
+      </article>
+    </div>
+    <p class="cmp-save" id="cmpSave"></p>
+    <p class="fine cmp-src"><span data-en="App rates as published by" data-es="Tarifas publicadas por">App rates as published by</span> <a href="https://merchants.doordash.com/en-us/products" target="_blank" rel="noopener">DoorDash</a> (15% / 25% / 30% delivery commission) <span data-en="and" data-es="y">and</span> <a href="https://catering.ezcater.com/en/help/selling-fees" target="_blank" rel="noopener">ezCater</a> (15% + 2.99% payment fee), <span data-en="December 2026. Comparison of what the restaurant pays per order." data-es="diciembre 2026. Comparación de lo que paga el restaurante por pedido.">December 2026. Comparison of what the restaurant pays per order.</span></p>
+  </div>
+</section>
+
+<!-- ============ SERVICE AREA ============ -->
+<section class="section area" id="area">
+  <div class="sec-head reveal">
+    <p class="kicker" data-en="Where Deuce runs" data-es="Dónde trabaja Deuce">Where Deuce runs</p>
+    <h2 data-en="Two towns. One price." data-es="Dos ciudades. Un precio.">Two towns. One price.</h2>
+  </div>
+  <div class="area-grid">
+    <article class="area-card reveal">
+      <span class="area-tag" data-en="Home base" data-es="Base">Home base</span>
+      <h3>Whiteville</h3>
+      <p data-en="Columbus County's mom-and-pop kitchens, delivered by someone who knows every back road. Runs up to 5 miles are $6." data-es="Las cocinas familiares del condado de Columbus, entregadas por alguien que conoce cada camino. Los viajes de hasta 5 millas cuestan $6.">Columbus County's mom-and-pop kitchens, delivered by someone who knows every back road. Runs up to 5 miles are $6.</p>
+    </article>
+    <article class="area-card reveal">
+      <span class="area-tag hot" data-en="Now booking partners" data-es="Buscando socios">Now booking partners</span>
+      <h3>Wilmington</h3>
+      <p data-en="Same rate card, bigger map. Restaurants that sign on early get first pick of peak-hour slots and reserved-driver blocks." data-es="La misma tarifa, un mapa más grande. Los restaurantes que se unan primero eligen primero los horarios pico y bloques de conductor.">Same rate card, bigger map. Restaurants that sign on early get first pick of peak-hour slots and reserved-driver blocks.</p>
+    </article>
   </div>
 </section>
 
@@ -255,19 +330,19 @@
 <section class="section how" id="how">
   <div class="sec-head reveal">
     <p class="kicker" data-en="The delivery workflow · Flujo de entrega" data-es="Flujo de entrega · The delivery workflow">The delivery workflow · Flujo de entrega</p>
-    <h2 data-en="Six stops. Zero headaches." data-es="Seis pasos. Cero dolores de cabeza.">Six stops. Zero headaches.</h2>
+    <h2 data-en="One flow for everyone." data-es="Un solo flujo para todos.">One flow for everyone.</h2>
   </div>
 
   <div class="route" id="route">
     <div class="route-track" aria-hidden="true"><div class="route-fill" id="routeFill"></div></div>
     <div class="route-car" id="routeCar" aria-hidden="true"><img src="assets/logo.webp" alt=""></div>
     <ol class="steps">
-      <li class="step"><span class="step-n">1</span><i data-lucide="smartphone"></i><h3 data-en="Customer places an order" data-es="El cliente realiza un pedido">Customer places an order</h3><p data-en="Through your website, phone or in-house ordering system." data-es="Por tu sitio web, teléfono o sistema de pedidos.">Through your website, phone or in-house ordering system.</p></li>
-      <li class="step"><span class="step-n">2</span><i data-lucide="clipboard-check"></i><h3 data-en="Business confirms the order" data-es="El negocio confirma el pedido">Business confirms the order</h3><p data-en="You collect payment for the food and the delivery fee." data-es="Cobras el pago de los productos y la entrega.">You collect payment for the food and the delivery fee.</p></li>
-      <li class="step"><span class="step-n">3</span><i data-lucide="bell-ring"></i><h3 data-en="Deuce gets the request" data-es="Deuce recibe la solicitud">Deuce gets the request</h3><p data-en="Customer address, phone number and pickup time." data-es="Dirección, teléfono del cliente y hora de recogida.">Customer address, phone number and pickup time.</p></li>
-      <li class="step"><span class="step-n">4</span><i data-lucide="store"></i><h3 data-en="Deuce picks up" data-es="Deuce recoge el pedido">Deuce picks up</h3><p data-en="Your order is ready at the scheduled time. We're there." data-es="Tu pedido está listo a la hora acordada. Ahí estamos.">Your order is ready at the scheduled time. We're there.</p></li>
-      <li class="step"><span class="step-n">5</span><i data-lucide="package-check"></i><h3 data-en="Customer receives it" data-es="El cliente lo recibe">Customer receives it</h3><p data-en="Delivered quickly, professionally and with care. Deuce confirms it." data-es="Entregado rápido, con profesionalismo y cuidado. Deuce lo confirma.">Delivered quickly, professionally and with care. Deuce confirms it.</p></li>
-      <li class="step"><span class="step-n">6</span><i data-lucide="calendar-check"></i><h3 data-en="Business pays Deuce" data-es="El negocio paga a Deuce">Business pays Deuce</h3><p data-en="Daily or weekly settlement on agreed terms." data-es="Liquidación diaria o semanal según el acuerdo.">Daily or weekly settlement on agreed terms.</p></li>
+      <li class="step"><span class="step-n">1</span><i data-lucide="phone-call"></i><h3 data-en="Someone books Deuce" data-es="Alguien reserva a Deuce">Someone books Deuce</h3><p data-en="The restaurant calls it in, or the customer calls or texts Deuce. Same price either way." data-es="El restaurante llama, o el cliente llama o escribe a Deuce. El mismo precio de cualquier forma.">The restaurant calls it in, or the customer calls or texts Deuce. Same price either way.</p></li>
+      <li class="step"><span class="step-n">2</span><i data-lucide="receipt"></i><h3 data-en="Food is paid at the counter" data-es="La comida se paga en el restaurante">Food is paid at the counter</h3><p data-en="Customers pay the restaurant's real menu price, by phone or card. No markup." data-es="El cliente paga el precio real del menú, por teléfono o tarjeta. Sin aumento.">Customers pay the restaurant's real menu price, by phone or card. No markup.</p></li>
+      <li class="step"><span class="step-n">3</span><i data-lucide="store"></i><h3 data-en="Deuce picks up" data-es="Deuce recoge">Deuce picks up</h3><p data-en="On time, bagged right, receipt in hand." data-es="A tiempo, bien empacado, con el recibo.">On time, bagged right, receipt in hand.</p></li>
+      <li class="step"><span class="step-n">4</span><i data-lucide="package-check"></i><h3 data-en="Delivered hot" data-es="Entregado caliente">Delivered hot</h3><p data-en="Straight to the door. Catering gets set up on request." data-es="Directo a la puerta. El catering se monta si lo pides.">Straight to the door. Catering gets set up on request.</p></li>
+      <li class="step"><span class="step-n">5</span><i data-lucide="scan-line"></i><h3 data-en="Receipt snapped, logged" data-es="Recibo escaneado y registrado">Receipt snapped, logged</h3><p data-en="One photo logs the trip, the miles and the invoice. It shows on the live log." data-es="Una foto registra el viaje, las millas y la factura. Aparece en el registro en vivo.">One photo logs the trip, the miles and the invoice. It shows on the live log.</p></li>
+      <li class="step"><span class="step-n">6</span><i data-lucide="calendar-check"></i><h3 data-en="Settled simply" data-es="Pago simple">Settled simply</h3><p data-en="Restaurants: one invoice, daily or weekly. Direct customers: pay the flat fee at the door." data-es="Restaurantes: una factura diaria o semanal. Clientes directos: pagan la tarifa en la puerta.">Restaurants: one invoice, daily or weekly. Direct customers: pay the flat fee at the door.</p></li>
     </ol>
   </div>
 </section>
@@ -308,14 +383,14 @@
     <a class="btn btn-xl js-call" href="#contact"><i data-lucide="phone-call"></i><span class="js-phone-text">Call Deuce</span></a>
     <a class="btn btn-ghost btn-xl js-text" href="#contact"><i data-lucide="message-circle"></i><span data-en="Text an order" data-es="Envía un texto">Text an order</span></a>
   </div>
-  <p class="cta-area"><i data-lucide="map-pin"></i> <span data-en="Serving Wilmington, NC and nearby" data-es="Sirviendo a Wilmington, NC y alrededores">Serving Wilmington, NC and nearby</span></p>
+  <p class="cta-area"><i data-lucide="map-pin"></i> <span data-en="Serving Whiteville, Wilmington and the roads between" data-es="Sirviendo a Whiteville, Wilmington y alrededores">Serving Whiteville, Wilmington and the roads between</span></p>
 </section>
 
 </main>
 
 <footer class="foot">
   <img src="assets/logo.webp" alt="" width="36" height="36" loading="lazy">
-  <span>© <span id="yr"></span> Deuce's Delivery · Wilmington, NC</span>
+  <span>© <span id="yr"></span> Deuce's Delivery · Whiteville &amp; Wilmington, NC</span>
   <span class="foot-tag" data-en="Local. Reliable. Profitable." data-es="Local. Confiable. Rentable.">Local. Reliable. Profitable.</span>
   <a class="foot-hq" href="hq.html" aria-label="Owner HQ">HQ</a>
 </footer>

@@ -6,8 +6,9 @@ Plain static files, no build step: `index.html`, `style.css`, `app.js`, `assets/
 Owner HQ: `hq.html`, `hq.css`, `hq.js`. Backend: `functions/` (Cloudflare Pages Functions) using `lib/`.
 
 - **Phone number:** set `CONFIG.phone` at the top of `app.js` (and `lib/biz.js` for invoices and the rate sheet).
-- **Rates:** $6 up to 5 mi · $12 for 5–10 mi · $20 for 10–20 mi · over 20 mi is a custom quote.
-  Edit `TIERS` in `app.js` (public page) **and** `RATES` in `lib/rates.js` (HQ invoices) together.
+- **Rates (one card for restaurants and customers):** $6 up to 5 mi · $12 for 5–10 mi · $20 for 10–20 mi · over 20 mi is a quote.
+  Add-ons: +$5 per extra stop · +$15 catering / large order · $100/hr reserved driver. No commission, service fee or markup.
+  Edit `TIERS`/add-ons in `app.js` (public page) **and** `lib/rates.js` (HQ, server, rate sheet) together. App comparison figures (`APPS`) live in both too.
 - **Printable rate sheet:** `rate-sheet.html` (one letter page, linked from the Rates section).
 - **Hosting:** Cloudflare Pages. Build command: none. Output directory: `/`.
 
@@ -24,20 +25,10 @@ The faint **HQ** link at the very bottom of the home page opens `hq.html`. After
 
 The receipt photo is not stored. Customer details are kept only in the owner's log.
 
-## One-time Cloudflare setup (owner does this)
+## Cloudflare setup
 
-1. Cloudflare dashboard → Workers & Pages → Create → Pages → connect GitHub repo `deucelotto448/deuces-delivery`.
-   Build command: none. Output directory: `/`.
-2. Storage & Databases → KV → create a namespace (e.g. `deuces-deliveries`).
-3. The Pages project → Settings → Bindings:
-   - **KV namespace**: variable name `DELIVERIES` → the namespace from step 2.
-   - **Workers AI**: variable name `AI`.
-4. Settings → Variables and Secrets → add a **Secret** named `HQ_PASSCODE` (your HQ password, 8+ characters),
-   for both Production and Preview. Change it there any time; HQ uses the new one after the next deploy.
-5. Redeploy. Then set `CONFIG.siteUrl` in `app.js` to the new Cloudflare address so the QR points there.
-
-Optional: a variable `AI_MODEL` picks a different Workers AI vision model
-(default `@cf/meta/llama-4-scout-17b-16e-instruct`).
+Step by step, including previewing a branch with your own HQ password before it reaches `main`:
+**[docs/CLOUDFLARE-SETUP.md](docs/CLOUDFLARE-SETUP.md)**.
 
 ## Preview locally
 

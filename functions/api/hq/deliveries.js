@@ -4,7 +4,7 @@
    DELETE /api/hq/deliveries?key=...  -> remove one (it also leaves the public log) */
 import { json, text, num, newestFirstKey } from "../../../lib/http.js";
 import { parseReceipt } from "../../../lib/receipt.js";
-import { feeFor, STOP_FEE } from "../../../lib/rates.js";
+import { feeFor, STOP_FEE, CATERING_FEE } from "../../../lib/rates.js";
 
 export async function onRequestGet({ env }) {
   const { keys } = await env.DELIVERIES.list({ prefix: "d:", limit: 200 });
@@ -52,7 +52,9 @@ export async function onRequestPost({ request, env }) {
     customQuote: rateFee == null,
     extraStops,
     stopFee: STOP_FEE,
-    total: fee + extraStops * STOP_FEE,
+    catering: Boolean(b.catering),
+    cateringFee: b.catering ? CATERING_FEE : 0,
+    total: fee + extraStops * STOP_FEE + (b.catering ? CATERING_FEE : 0),
     notes: text(b.notes, 300),
   };
   Object.assign(record, paidFields(b, record.total, now));

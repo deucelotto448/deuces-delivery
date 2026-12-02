@@ -416,3 +416,42 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
 }
 @media (prefers-reduced-motion:reduce){ .live-dot,.live-item{animation:none} }
 
+
+/* ---------- switch ---------- */
+.toggle{flex:none;width:54px;height:30px;border-radius:999px;background:rgba(255,255,255,.12);box-shadow:inset 0 0 0 1px rgba(255,255,255,.18);position:relative;transition:background .2s}
+.toggle span{position:absolute;left:4px;top:4px;width:22px;height:22px;border-radius:50%;background:#fff;transition:transform .2s}
+.toggle.on{background:var(--red);box-shadow:var(--glow)}
+.toggle.on span{transform:translateX(24px)}
+
+/* ---------- compare vs apps ---------- */
+.cmp{display:grid;grid-template-columns:1fr 1.2fr;gap:clamp(20px,4vw,48px);align-items:center;padding:clamp(20px,3.5vw,44px);border-radius:32px;
+  background:linear-gradient(180deg,rgba(255,26,43,.08),rgba(255,255,255,.015));box-shadow:inset 0 0 0 1px var(--line)}
+.cmp-controls{display:grid;gap:18px}
+.cmp-row{display:flex;justify-content:space-between;align-items:center;gap:12px;font-weight:700}
+.seg{display:flex;padding:3px;border-radius:999px;background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
+.seg button{padding:8px 12px;border-radius:999px;font:700 13px/1 var(--body);color:var(--muted)}
+.seg button.on{background:var(--red);color:#fff}
+.cmp-cards{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.cmp-card{display:grid;gap:6px;align-content:start;padding:22px;border-radius:var(--r);background:rgba(0,0,0,.35);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)}
+.cmp-card small{font:700 12px/1 var(--body);letter-spacing:.16em;text-transform:uppercase;color:var(--dim)}
+.cmp-card b{font:900 italic clamp(30px,4vw,46px)/1 var(--head);font-variant-numeric:tabular-nums}
+.cmp-card span{font-weight:600;color:var(--muted);font-size:14px}
+.cmp-card em{font-style:normal;color:var(--dim);font-size:13px;margin-top:6px}
+.cmp-card.them b{color:var(--muted);text-decoration:line-through;text-decoration-color:rgba(255,26,43,.7);text-decoration-thickness:3px}
+.cmp-card.us{background:linear-gradient(180deg,rgba(255,52,66,.28),rgba(165,0,12,.2));box-shadow:inset 0 0 0 1px var(--red),var(--glow)}
+.cmp-card.us small{color:#ffd0d4}
+.cmp-save{grid-column:1/-1;text-align:center;font:800 italic clamp(18px,2vw,24px)/1.2 var(--head);text-transform:uppercase}
+.cmp-src{grid-column:1/-1;text-align:center}
+.cmp-src a{text-decoration:underline}
+
+/* ---------- service area ---------- */
+.area-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;max-width:1100px;margin:0 auto}
+.area-card{padding:clamp(22px,3vw,34px);border-radius:var(--r);background:linear-gradient(160deg,#1b0306,#0b0102);box-shadow:inset 0 0 0 1px var(--line);position:relative;overflow:hidden}
+.area-card h3{font-size:clamp(34px,4.5vw,56px);margin:14px 0 12px}
+.area-card p{color:var(--muted)}
+.area-tag{display:inline-block;padding:6px 10px;border-radius:999px;font:700 11px/1 var(--body);letter-spacing:.12em;text-transform:uppercase;background:rgba(255,255,255,.08)}
+.area-tag.hot{background:var(--red);box-shadow:var(--glow)}
+.area-card::after{content:"";position:absolute;right:-60px;bottom:-60px;width:200px;height:200px;border-radius:50%;background:radial-gradient(circle,rgba(255,26,43,.3),transparent 70%)}
+
+@media (max-width:900px){ .cmp{grid-template-columns:1fr} .area-grid{grid-template-columns:1fr} }
+@media (max-width:520px){ .cmp-cards{grid-template-columns:1fr} }

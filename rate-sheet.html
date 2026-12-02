@@ -49,6 +49,13 @@
   .col li:last-child{border:0;padding-bottom:0}
   .col li b{white-space:nowrap}
 
+  .vs table{width:100%;border-collapse:collapse;font-size:13.5px}
+  .vs thead th{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);text-align:right;padding:0 0 6px}
+  .vs tbody th{text-align:left;font-weight:600;padding:8px 0;border-top:1px dashed #e2d6d7}
+  .vs td{text-align:right;padding:8px 0 8px 10px;border-top:1px dashed #e2d6d7;white-space:nowrap;color:var(--muted);text-decoration:line-through;text-decoration-color:rgba(227,0,15,.6)}
+  .vs td:last-child{text-decoration:none;color:var(--ink)}
+  .vs td b{font:900 italic 20px/1 var(--head);color:var(--red)}
+  .vs .src{font-size:11px;color:var(--muted);margin-top:10px}
   .steps{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:20px}
   .steps div{font-size:13px;color:var(--muted)}
   .steps b{display:flex;align-items:center;gap:8px;font:800 italic 15px/1.1 var(--head);text-transform:uppercase;color:var(--ink);margin-bottom:4px}
@@ -71,7 +78,7 @@
   @media print{
     body{background:#fff;padding:0}
     .bar{display:none}
-    .sheet{box-shadow:none;border-radius:0;max-width:none;min-height:100vh}
+    .sheet{box-shadow:none;border-radius:0;max-width:none;min-height:0;zoom:.94}
     *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
   }
 </style>
@@ -86,46 +93,42 @@
   <header class="top">
     <div class="brand">
       <img src="assets/logo.webp" alt="Deuce's Delivery logo">
-      <div><h1>Deuce's<br>Delivery</h1><p class="js-city">Wilmington, NC · Local delivery</p></div>
+      <div><h1>Deuce's<br>Delivery</h1><p>Whiteville &amp; Wilmington, NC · Local delivery</p></div>
     </div>
-    <div class="ttl"><h2>Delivery rate sheet</h2><span>Tarifas de entrega · Flat by distance · Effective <span id="eff"></span></span></div>
+    <div class="ttl"><h2>Delivery rate sheet</h2><span>One rate card for restaurants and customers · Effective <span id="eff"></span></span></div>
   </header>
 
   <main>
     <div class="tiers" id="tiers"></div>
-    <p class="note">One flat price per trip, measured pickup to drop-off. Never a percentage of the order. · Un precio fijo por viaje.</p>
+    <p class="note">Same price whether the restaurant or the customer books. Miles measured pickup to drop-off. · Mismo precio para todos.</p>
 
     <div class="cols">
       <section class="col">
-        <h3><i>🍽</i>For restaurants</h3>
-        <p class="es">Para restaurantes · Partner program</p>
+        <h3><i>＋</i>Add-ons, for everyone</h3>
+        <p class="es">Extras · Restaurantes y clientes</p>
         <ul>
-          <li><span>Delivery, up to 5 / 10 / 20 mi</span><b class="js-trio"></b></li>
-          <li><span>Additional stop, same route</span><b>from $5</b></li>
-          <li><span>Reserved driver / service block</span><b>$100 / hr</b></li>
-          <li><span>Dedicated daily or weekly service</span><b>Custom plan</b></li>
-          <li><span>Invoice settled daily or weekly</span><b>Your terms</b></li>
-          <li><span>Commission on your sales</span><b>$0</b></li>
+          <li><span>Additional stop, same route</span><b class="js-stop"></b></li>
+          <li><span>Catering / large order (trays, 10+ people, $150+)</span><b class="js-cater"></b></li>
+          <li><span>Reserved driver (daily or weekly plans too)</span><b class="js-hour"></b></li>
+          <li><span>Commission, service fees, markups, contracts</span><b>$0</b></li>
         </ul>
       </section>
-      <section class="col">
-        <h3><i>🏠</i>For customers</h3>
-        <p class="es">Para clientes · Order local</p>
-        <ul>
-          <li><span>Delivery, up to 5 / 10 / 20 mi</span><b class="js-trio"></b></li>
-          <li><span>Food price</span><b>Real menu price</b></li>
-          <li><span>Service fees or markups</span><b>None</b></li>
-          <li><span>Extra stop on the same trip</span><b>from $5</b></li>
-          <li><span>How to order</span><b>Call or text Deuce</b></li>
-        </ul>
+      <section class="col vs">
+        <h3><i>⚖</i>Vs. the apps</h3>
+        <p class="es">What the restaurant pays per order</p>
+        <table>
+          <thead><tr><th></th><th>Apps take</th><th>Deuce</th></tr></thead>
+          <tbody id="vs"></tbody>
+        </table>
+        <p class="src">App rates as published by DoorDash (15%, 25% or 30% delivery commission) and ezCater (15% + 2.99% payment fee), Dec 2026.</p>
       </section>
     </div>
 
     <div class="steps">
-      <div><b><em>1</em>Order</b>Customer orders from the restaurant or calls Deuce.</div>
-      <div><b><em>2</em>Request</b>Deuce gets the address, phone and pickup time.</div>
-      <div><b><em>3</em>Deliver</b>Picked up on time, delivered hot, confirmed.</div>
-      <div><b><em>4</em>Settle</b>Restaurants pay Deuce daily or weekly.</div>
+      <div><b><em>1</em>Book</b>Restaurant or customer calls or texts Deuce.</div>
+      <div><b><em>2</em>Pick up</b>Food paid at the counter at real menu prices.</div>
+      <div><b><em>3</em>Deliver</b>Hot to the door; receipt snapped and logged.</div>
+      <div><b><em>4</em>Settle</b>Restaurants: daily or weekly invoice. Customers: pay at the door.</div>
     </div>
   </main>
 
@@ -140,7 +143,7 @@
 
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
 <script type="module">
-  import { RATES } from "./lib/rates.js";
+  import { RATES, STOP_FEE, CATERING_FEE, HOUR_FEE, APPS, feeFor } from "./lib/rates.js";
   import { BIZ } from "./lib/biz.js";
   const labels = ["Up to 5 mi", "5 – 10 mi", "10 – 20 mi"];
   document.getElementById("tiers").innerHTML =
@@ -148,6 +151,17 @@
     `<div class="tier quote"><b>Quote</b><span>Over 20 mi</span></div>`;
   document.querySelectorAll(".js-trio").forEach(el => el.textContent = RATES.map(t => "$" + t.price).join(" / "));
   document.querySelector(".js-phone").textContent = BIZ.phoneDisplay;
+  document.querySelector(".js-stop").textContent = "$" + STOP_FEE;
+  document.querySelector(".js-cater").textContent = "+$" + CATERING_FEE;
+  document.querySelector(".js-hour").textContent = "$" + HOUR_FEE + " / hr";
+  const m = n => "$" + n.toFixed(2).replace(/\.00$/, "");
+  const dd = o => `${m(o * APPS.doordash.low)}–${m(o * APPS.doordash.high)}`;
+  const ez = o => m(o * (APPS.ezcater.rate + APPS.ezcater.card));
+  document.getElementById("vs").innerHTML = [
+    ["$38 dinner, 4 mi", dd(38), feeFor(4)],
+    ["$80 family order, 8 mi", dd(80), feeFor(8)],
+    ["$360 catering, 8 mi", ez(360), feeFor(8) + CATERING_FEE],
+  ].map(([k, them, us]) => `<tr><th>${k}</th><td>${them}</td><td><b>$${us}</b></td></tr>`).join("");
   document.getElementById("eff").textContent = new Date().toLocaleDateString("en-US", { month: "long", year: "numeric" });
   if (window.qrcode) {
     const q = qrcode(0, "M"); q.addData("tel:+1" + BIZ.phone); q.make();
