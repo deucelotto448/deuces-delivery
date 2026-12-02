@@ -5,7 +5,7 @@ One-page site for Deuce's Delivery, Wilmington, NC, plus an owner-only HQ for lo
 Plain static files, no build step: `index.html`, `style.css`, `app.js`, `assets/`.
 Owner HQ: `hq.html`, `hq.css`, `hq.js`. Backend: `functions/` (Cloudflare Pages Functions) using `lib/`.
 
-- **Phone number:** set `CONFIG.phone` at the top of `app.js` (and `BIZ.phone` in `hq.js` for invoices).
+- **Phone number:** set `CONFIG.phone` at the top of `app.js` (and `lib/biz.js` for invoices and the rate sheet).
 - **Rates:** $6 up to 5 mi · $12 for 5–10 mi · $20 for 10–20 mi · over 20 mi is a custom quote.
   Edit `TIERS` in `app.js` (public page) **and** `RATES` in `lib/rates.js` (HQ invoices) together.
 - **Printable rate sheet:** `rate-sheet.html` (one letter page, linked from the Rates section).
