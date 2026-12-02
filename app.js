@@ -4,7 +4,7 @@
 const CONFIG = {
   phone: "6452014820", // digits only, e.g. "9105551234"  (empty = placeholder mode)
   phoneDisplay: "(645) 201-4820", // e.g. "(910) 555-1234"
-  siteUrl: "https://deucelotto448.github.io/deuces-delivery/", // site QR link (live GitHub Pages)
+  siteUrl: "https://deuces-delivery.deucelotto.workers.dev/", // site QR link (live Cloudflare site)
 };
 
 /* Delivery rates for restaurants and customers (the page's single source).
