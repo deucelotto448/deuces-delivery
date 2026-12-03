@@ -11,13 +11,13 @@ const CONFIG = {
    HQ invoices use lib/rates.js: change both together. */
 const TIERS = [
   { max: 5,  price: 6,  en: "Up to 5 miles",    es: "Hasta 5 millas",     short: "≤5" },
-  { max: 10, price: 12, en: "Over 5–10 miles",  es: "Más de 5–10 millas",  short: "5–10" },
-  { max: 20, price: 20, en: "Over 10–20 miles", es: "Más de 10–20 millas", short: "10–20" },
+  { max: 10, price: 10, en: "Over 5–10 miles",  es: "Más de 5–10 millas",  short: "5–10" },
+  { max: 20, price: 18, en: "Over 10–20 miles", es: "Más de 10–20 millas", short: "10–20" },
   { max: Infinity, price: null, en: "Over 20 miles · custom quote", es: "Más de 20 millas · cotización", short: "20+" },
 ];
 const STOP_FROM = 5, HOUR_FROM = 100, CATER_FEE = 11, MAX_MI = 22, QUOTE = TIERS.length - 1;
 /* What the big apps charge restaurants, from their published pricing (Dec 2026). Same as APPS in lib/rates.js. */
-const APPS = { doordash: { low: 0.15, high: 0.30 }, ezcater: { rate: 0.15, card: 0.0299 } };
+const APPS = { doordash: { low: 0.15, high: 0.30, service: 0.15 }, ezcater: { rate: 0.15, card: 0.0299 } };
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -252,30 +252,37 @@ $$("[data-hr]").forEach(b => b.addEventListener("click", () => {
 function flip(btn, on) { btn.setAttribute("aria-checked", on); btn.classList.toggle("on", on); }
 $("#cater")?.addEventListener("click", e => { cater = !cater; flip(e.currentTarget, cater); updateMeter(false); });
 
-/* ---------- compare: what the restaurant pays per order, apps vs Deuce ---------- */
+/* ---------- compare: what an order really costs, apps vs Deuce ----------
+   An app order is charged twice: a commission taken from the restaurant AND a service fee
+   charged to the customer (plus a delivery fee and menu markups, which we don't count). */
 var cmp = { order: 38, mi: 3, cater: false };
 function renderCompare() {
   if (!$("#compare")) return;
   const es = lang === "es", m2 = n => "$" + n.toFixed(2).replace(/\.00$/, "");
   const deuce = TIERS[tierIndex(cmp.mi)].price + (cmp.cater ? CATER_FEE : 0);
-  let them, name, note, keep;
+  let name, lo, hi, lines;
   if (cmp.cater) {
-    const c = cmp.order * (APPS.ezcater.rate + APPS.ezcater.card);
-    them = m2(c); name = "ezCater"; keep = c - deuce;
-    note = es ? "cobrado al restaurante (15% + 2.99%)" : "taken from the restaurant (15% + 2.99%)";
+    lo = hi = cmp.order * (APPS.ezcater.rate + APPS.ezcater.card); name = "ezCater";
+    lines = [es ? `El restaurante pierde ${m2(lo)} (15% + 2.99%)` : `Restaurant gives up ${m2(lo)} (15% + 2.99%)`];
   } else {
-    const lo = cmp.order * APPS.doordash.low, hi = cmp.order * APPS.doordash.high;
-    them = `${m2(lo)}–${m2(hi)}`; name = "DoorDash"; keep = hi - deuce;
-    note = es ? "cobrado al restaurante (15–30%)" : "taken from the restaurant (15–30%)";
+    const svc = cmp.order * APPS.doordash.service, cLo = cmp.order * APPS.doordash.low, cHi = cmp.order * APPS.doordash.high;
+    lo = cLo + svc; hi = cHi + svc; name = "DoorDash";
+    lines = [es ? `El restaurante pierde ${m2(cLo)}–${m2(cHi)} (15–30%)` : `Restaurant gives up ${m2(cLo)}–${m2(cHi)} (15–30%)`,
+             es ? `El cliente paga ~${m2(svc)} de cargo de servicio (15%)` : `Customer pays ~${m2(svc)} service fee (15%)`];
   }
   $("#cmpOrderOut").textContent = "$" + cmp.order;
   $("#cmpOrder").style.setProperty("--p", ((cmp.order - 10) / 590) * 100 + "%");
-  $(".cmp-card.them em").hidden = cmp.cater; // the service-fee note is about consumer delivery apps
-  $("#cmpThemName").textContent = name; $("#cmpThem").textContent = them; $("#cmpUs").textContent = m2(deuce);
-  const n = $("#cmpThemNote"); n.textContent = note; n.removeAttribute("data-en"); n.removeAttribute("data-es");
-  $("#cmpSave").textContent = keep > 0
-    ? (es ? `Con Deuce, el restaurante se queda con hasta ${m2(keep)} más en este pedido.` : `With Deuce, the restaurant keeps up to ${m2(keep)} more on this order.`)
-    : (es ? "En pedidos pequeños las apps pueden costar menos al restaurante, pero el cliente paga sus cargos." : "On small orders an app can cost the restaurant less, but the customer pays the app's fees and markups.");
+  $("#cmpThemName").textContent = name;
+  $("#cmpThem").textContent = lo === hi ? m2(lo) : `${m2(lo)}–${m2(hi)}`;
+  $("#cmpThemSplit").innerHTML = lines.map(l => `<li>${l}</li>`).join("");
+  $("#cmpUs").textContent = m2(deuce);
+  const save = lo - deuce;
+  $("#cmpSave").textContent = save > 0
+    ? (lo === hi
+        ? (es ? `Deuce le ahorra ${m2(save)} a este pedido.` : `Deuce saves this order ${m2(save)}.`)
+        : (es ? `Deuce le ahorra a este pedido de ${m2(save)} a ${m2(hi - deuce)}.` : `Deuce saves this order ${m2(save)} to ${m2(hi - deuce)}.`))
+    : (es ? "Casi igual en pedidos chicos, pero la app aún cobra envío y precios inflados encima."
+          : "Close on small orders, but the app still adds a delivery fee and marked-up menu prices on top.");
 }
 $("#cmpOrder")?.addEventListener("input", e => { cmp.order = +e.target.value; renderCompare(); });
 $$("#cmpMi button").forEach(b => b.addEventListener("click", () => {

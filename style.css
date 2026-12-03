@@ -436,6 +436,8 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
 .cmp-card small{font:700 12px/1 var(--body);letter-spacing:.16em;text-transform:uppercase;color:var(--dim)}
 .cmp-card b{font:900 italic clamp(30px,4vw,46px)/1 var(--head);font-variant-numeric:tabular-nums}
 .cmp-card span{font-weight:600;color:var(--muted);font-size:14px}
+.cmp-split{list-style:none;margin:4px 0 0;padding:0;display:grid;gap:4px;font-size:13px;color:var(--muted)}
+.cmp-split li::before{content:"· ";color:var(--red)}
 .cmp-card em{font-style:normal;color:var(--dim);font-size:13px;margin-top:6px}
 .cmp-card.them b{color:var(--muted);text-decoration:line-through;text-decoration-color:rgba(255,26,43,.7);text-decoration-thickness:3px}
 .cmp-card.us{background:linear-gradient(180deg,rgba(255,52,66,.28),rgba(165,0,12,.2));box-shadow:inset 0 0 0 1px var(--red),var(--glow)}

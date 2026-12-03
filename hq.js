@@ -192,7 +192,7 @@ function showInvoice(d) {
         </tfoot>
       </table>
       ${d.notes ? `<p class="inv-notes">${esc(d.notes)}</p>` : ""}
-      <p class="inv-foot">One flat rate by distance for everyone: $6 up to 5 mi · $12 for 5–10 mi · $20 for 10–20 mi · +$5 per extra stop · +$11 catering. No percentage of your sale. Thank you for delivering local with Deuce's.</p>
+      <p class="inv-foot">One flat rate by distance for everyone: $6 up to 5 mi · $10 for 5–10 mi · $18 for 10–20 mi · +$5 per extra stop · +$11 catering. No percentage of your sale. Thank you for delivering local with Deuce's.</p>
     </article>`;
   inv.hidden = false; icons();
   inv.onclick = async e => {

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Deuce's Delivery · Rate Sheet</title>
-<meta name="description" content="Deuce's Delivery flat delivery rates for restaurants and customers: $6 up to 5 miles, $12 for 5–10 miles, $20 for 10–20 miles.">
+<meta name="description" content="Deuce's Delivery flat delivery rates for restaurants and customers: $6 up to 5 miles, $10 for 5–10 miles, $18 for 10–20 miles.">
 <link rel="icon" href="assets/logo.webp">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -115,12 +115,12 @@
       </section>
       <section class="col vs">
         <h3><i>⚖</i>Vs. the apps</h3>
-        <p class="es">What the restaurant pays per order</p>
+        <p class="es">Fees on one order: restaurant cut + customer service fee</p>
         <table>
-          <thead><tr><th></th><th>Apps take</th><th>Deuce</th></tr></thead>
+          <thead><tr><th></th><th>Apps charge</th><th>Deuce</th></tr></thead>
           <tbody id="vs"></tbody>
         </table>
-        <p class="src">App rates as published by DoorDash (15%, 25% or 30% delivery commission) and ezCater (15% + 2.99% payment fee), Dec 2026.</p>
+        <p class="src">DoorDash: 15–30% commission (published) + ~15% customer service fee (DoorDash help page; varies). ezCater: 15% + 2.99% payment fee. Apps also add delivery fees and menu markups, not counted. Dec 2026.</p>
       </section>
     </div>
 
@@ -155,7 +155,7 @@
   document.querySelector(".js-cater").textContent = "+$" + CATERING_FEE;
   document.querySelector(".js-hour").textContent = "$" + HOUR_FEE + " / hr";
   const m = n => "$" + n.toFixed(2).replace(/\.00$/, "");
-  const dd = o => `${m(o * APPS.doordash.low)}–${m(o * APPS.doordash.high)}`;
+  const dd = o => `${m(o * (APPS.doordash.low + APPS.doordash.service))}–${m(o * (APPS.doordash.high + APPS.doordash.service))}`;
   const ez = o => m(o * (APPS.ezcater.rate + APPS.ezcater.card));
   document.getElementById("vs").innerHTML = [
     ["$38 dinner, 4 mi", dd(38), feeFor(4)],
